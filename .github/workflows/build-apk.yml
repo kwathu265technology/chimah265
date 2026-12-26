@@ -21,6 +21,13 @@ jobs:
           cp index.html www/index.html
           npx cap init Kwathu com.kwathu.app --web-dir=www
           npx cap add android
+                - name: Add icon and splash
+        run: |
+          mkdir -p resources
+          pip install Pillow -q
+          python3 -c "from PIL import Image; Image.open('icon.jpg').convert('RGB').resize((1024,1024)).save('resources/icon.png'); Image.open('splash.jpg').convert('RGB').resize((2732,2732)).save('resources/splash.png')"
+          npm install -D @capacitor/assets
+          npx capacitor-assets generate --android
       - name: Block screen recording
         run: |
           cat > android/app/src/main/java/com/kwathu/app/MainActivity.java <<'JAVA'
