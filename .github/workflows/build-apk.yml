@@ -21,7 +21,7 @@ jobs:
           cp index.html www/index.html
           npx cap init Kwathu com.kwathu.app --web-dir=www
           npx cap add android
-                - name: Add icon and splash
+      - name: Add icon and splash
         run: |
           mkdir -p resources
           pip install Pillow -q
