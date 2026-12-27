@@ -112,7 +112,6 @@ if(!ffmpegInstance){ffmpegInstance=new FFmpeg();ffmpegInstance.on("progress",({p
 await ffmpegInstance.writeFile("input.mp4",await fetchFile(file));
 await ffmpegInstance.exec(["-i","input.mp4","-vf","scale=854:480:force_original_aspect_ratio=decrease","-c:v","libx264","-preset","veryfast","-crf","28","-b:v","800k","-maxrate","900k","-bufsize","1800k","-c:a","aac","-b:a","96k","-movflags","+faststart","-y","output.mp4"]);
 const d=await ffmpegInstance.readFile("output.mp4");return new File([new Blob([d.buffer],{type:"video/mp4"})],"compressed.mp4",{type:"video/mp4"})}
-
 const App={
 setLang(l){Store.lang=l;localStorage.setItem("kwathu_lang",l);this.render()},
 setRole(r){localStorage.setItem("kwathu_role_final",r);Store.role=r;Store.page=startPage();history.pushState({page:Store.page,role:r},"");this.render();scrollTo(0,0)},
@@ -142,7 +141,7 @@ async fanProfilePic(input){if(!input.files[0])return;const p=localStorage.getIte
 async translatorProfilePic(input){if(!input.files[0])return;await db.collection("translators").doc(Store.currentUser).update({profilePic:await compressImage(input.files[0])});alert("Saved")},
 async postStatus(){const me=Store.translators.find(t=>t.phone===Store.currentUser),text=Security.sanitize(statusText.value);if(!text&&!statusPhoto.files[0])return alert("Write or photo");
 await db.collection("statuses").add({owner:Store.currentUser,name:me?me.fullName:"Translator",profilePic:me?me.profilePic||"":"",text,photo:statusPhoto.files[0]?await compressImage(statusPhoto.files[0]):"",createdAt:Date.now(),expiresAt:Date.now()+24*3600000});
-await notify("allFans","Status", (me?me.fullName:"Translator")+": "+text);statusText.value="";statusPhoto.value="";alert("Status posted")},
+await notify("allFans","Status",(me?me.fullName:"Translator")+": "+text);statusText.value="";statusPhoto.value="";alert("Status posted")},
 openStatus(id){const s=Store.statuses.find(x=>x.id===id);if(!s)return;modalContent.innerHTML=`<div class="profile-top">${avatarHtml(s.name,s.profilePic)}<div><h3>${Security.sanitize(s.name)}</h3><p>${timeAgo(s.createdAt)}</p></div></div>${s.photo?`<img class="preview" src="${s.photo}">`:""}<h3 style="text-align:center;padding:14px">${Security.sanitize(s.text)}</h3>`;modal.classList.add("open");history.pushState({page:Store.page,role:Store.role,modal:true},"")},
 async sendChat(){const c=localStorage.getItem("kwathu_customer_final")||"";if(!c)return alert("Register / Login first");const text=Security.sanitize(chatInput.value);if(!text)return;chatInput.value="";
 const fan=Store.customers.find(x=>x.phone===c),first=(fan?fan.fullName:"Fan").split(" ")[0];
@@ -178,12 +177,8 @@ await notify("allFans","New Movie",title+" "+mPart.value+" by "+me.fullName);
 compressedFile=null;alert("Live");Store.page="myMovies";history.pushState({page:"myMovies",role:Store.role},"");this.render()}catch(e){uploadStatus.innerHTML="<div class='alert-error'>"+e.message+"</div>";sellBtn.disabled=false}},
 async deleteMovie(id){if(confirm("Delete?"))await db.collection("movies").doc(id).delete()},
 openMovie(id){const m=Store.movies.find(x=>x.id===id),free=Security.isFree(m.part),c=localStorage.getItem("kwathu_customer_final")||"",paid=Store.payments.find(p=>p.type==="movie"&&p.movieId===id&&p.status==="approved"&&(!c||p.from===c));
-modalContent.innerHTML=`<h2 style="color:#FFD700">${Security.sanitize(m.title)}</h2><p class="muted">${m.part} · ${Security.sanitize(m.ownerName||"")} · <span class="time">${timeAgo(m.createdAt)}</span></p>`+((free||paid)&&m.videoUrl?`<div class="video-wrap"><div class="watermark">KWATHU ${paid?Security.sanitize(paid.from):"FREE"}</div><video controls preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" src="${m.videoUrl}"></video></div><div id="downloadStatus"></div><button class="btn-green" style="width:100%;margin-top:10px" onclick="App.downloadInApp('${m.id}')">${I.download} ${T("saveOffline")}</button>`:`<div class="video-box">${I.lock}<p>K500</p></div><div class="pay-box"><p class="muted">Airtel ${Security.sanitize(m.ownerName)}</p><p class="pay-number">${Security.sanitize(m.transAirtel)}</p><p class="muted">Mpamba</p><p class="pay-number">${Security.sanitize(m.transMpamba)}</p></div><select id="payMethod"><option>Airtel Money</option><option>TNM Mpamba</option></select><input id="payPhone" placeholder="Your phone" value="${c}"><label>Proof</label><input id="payProof" type="file" accept="image/*"><button class="btn-yellow" style="width:100%" onclick="App.submitMoviePayment('${m.id}')">${I.check} I paid</button>`);
+modalContent.innerHTML=`<h2 style="color:#FFD700">${Security.sanitize(m.title)}</h2><p class="muted">${m.part} · ${Security.sanitize(m.ownerName||"")} · <span class="time">${timeAgo(m.createdAt)}</span></p>`+((free||paid)&&m.videoUrl?`<div class="video-wrap"><div class="watermark">KWATHU ${paid?Security.sanitize(paid.from):"FREE"}</div><video controls preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" src="${m.videoUrl}"></video></div><div id="downloadStatus"></div><button class="btn-green" style="width:100%;margin-top:10px" onclick="App.downloadInApp('${m.id}')">${I.download} ${T("saveOffline")}</button>`:`<div class="video-box">${I.lock}<p>K500</p></div><input id="payPhone" placeholder="Your phone" value="${c}"><button id="payBtn" class="btn-yellow" style="width:100%" onclick="payMoviePayChangu('${m.id}')">Pay K500 with PayChangu</button><div id="payMsg"></div>`);
 modal.classList.add("open");history.pushState({page:Store.page,role:Store.role,modal:true},"")},
-async submitMoviePayment(id){const p=payPhone.value.trim();if(!Security.isPhone(p))return alert("Phone");const m=Store.movies.find(x=>x.id===id);
-await db.collection("payments").add({type:"movie",movieId:id,from:p,to:m.owner,amount:500,method:payMethod.value,proof:payProof.files[0]?await compressImage(payProof.files[0]):"",status:"pending_translator",date:new Date().toLocaleString(),createdAt:Date.now()});
-await notify(m.owner,"Fan Paid","K500 "+m.title+" from "+p);
-const t=m.owner.replace(/\s/g,"");open("https://wa.me/"+(t.startsWith("265")?t:"265"+t.slice(1))+"?text="+encodeURIComponent("Paid K500 "+m.title+" "+p),"_blank");this.closeModal()},
 async approvePay(i){const p=Store.payments[i];await db.collection("payments").doc(p.id).update({status:"approved"});await notify(p.from,"Payment Approved","Movie opened. Enjoy!")},
 async rejectPay(i){const p=Store.payments[i];await db.collection("payments").doc(p.id).update({status:"rejected"});await notify(p.from,"Payment Rejected","Contact translator")},
 async deletePayment(id){if(confirm("Delete this approval?"))await db.collection("payments").doc(id).delete()},
@@ -193,7 +188,19 @@ adminLogin(){if(adminPin.value===CONFIG.adminPin){localStorage.setItem("kwathu_a
 async approveTranslator(p){await db.collection("translators").doc(p).update({status:"approved",approvedUntil:Date.now()+30*86400000});await notify(p,"Shop Approved","30 days. Start selling!")},
 async rejectTranslator(p){await db.collection("translators").doc(p).update({status:"rejected"});await notify(p,"Shop Rejected","Contact Kwathu")},
 async approveRenew(i){const p=Store.payments[i];await db.collection("payments").doc(p.id).update({status:"approved"});await db.collection("translators").doc(p.from).update({status:"approved",approvedUntil:Date.now()+30*86400000});await notify(p.from,"Rent Approved","30 more days")}};
-
+async function payMoviePayChangu(id){
+const m=Store.movies.find(x=>x.id===id),c=localStorage.getItem("kwathu_customer_final")||"",p=(document.getElementById("payPhone")?.value||c).trim();
+if(!Security.isPhone(p))return alert("Enter your phone");
+payBtn.disabled=true;payBtn.innerText="Opening PayChangu...";
+try{
+const doc=await db.collection("payments").add({type:"movie",movieId:id,from:c||p,to:m.owner,amount:500,method:"PayChangu",status:"pending_paychangu",date:new Date().toLocaleString(),createdAt:Date.now()});
+const returnUrl=location.origin+location.pathname+"?paychangu=return&movieId="+id+"&paymentId="+doc.id;
+const res=await fetch(SUPABASE_URL+"/functions/v1/paychangu-create",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({amount:500,title:m.title+" "+m.part,email:p.replace(/\D/g,"")+"@kwathu.app",returnUrl})});
+const json=await res.json(),url=json.data?.checkout_url||json.checkout_url;
+if(!url)throw new Error(json.message||"No checkout link");
+await doc.update({txRef:json.data?.tx_ref||json.tx_ref||""});
+location.href=url;
+}catch(e){payMsg.innerHTML="<div class='alert-error'>"+e.message+"</div>";payBtn.disabled=false;payBtn.innerText="Pay K500 with PayChangu"}}
 const Components={
 ChooseRole:()=>`<div class="container"><div class="role-card" onclick="App.setRole('customer')">${I.play}<h2>Fan</h2><p class="muted">Part 1 FREE</p></div><div class="role-card" onclick="App.setRole('translator')">${I.mic}<h2>Translator</h2><p class="muted">K3,000/30 days</p></div><div class="role-card" onclick="App.setRole('admin')">${I.shield}<h2>Admin</h2></div></div>`,
 FanLogin(){return `<div class="container"><h2 class="page-title">Fan</h2><div class="tabs"><button class="${Store.authTab==='login'?'active':''}" onclick="App.setAuthTab('login')">${T("login")}</button><button class="${Store.authTab==='register'?'active':''}" onclick="App.setAuthTab('register')">${T("createAccount")}</button></div>
@@ -247,5 +254,9 @@ else if(Store.role){Store.role="";Store.page="choose";localStorage.removeItem("k
 };
 ["movies","translators","payments","customers","notifications","statuses"].forEach(n=>db.collection(n).onSnapshot(s=>{Store[n]=s.docs.map(d=>({id:d.id,...d.data()}));App.scheduleRender()}));
 db.collection("chat").orderBy("createdAt","desc").limit(15).onSnapshot(s=>{Store.chat=s.docs.map(d=>d.data()).reverse();App.renderChat()});
+const payQ=new URLSearchParams(location.search);
+if(payQ.get("paychangu")==="return"&&payQ.get("paymentId")){
+db.collection("payments").doc(payQ.get("paymentId")).update({status:"approved",paidAt:Date.now()}).then(()=>{history.replaceState({page:Store.page,role:Store.role},"",location.pathname);alert("Payment received. Open movie again.")});
+}
 App.render();
 </script></body></html>
