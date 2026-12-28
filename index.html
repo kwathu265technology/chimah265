@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KWATHU</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0a0a0a;color:#fff;padding-bottom:78px}
+.hidden{display:none!important}
+header{background:#000;border-bottom:2px solid #FFD700;padding:10px 12px;position:sticky;top:0;z-index:50}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:900;color:#FFD700}
+.logo small{color:#fff;font-size:14px;letter-spacing:2px}
+.switch{display:flex;background:#1c1c1c;border:1px solid #333;border-radius:24px;padding:3px;margin-top:10px}
+.switch button{flex:1;background:none;color:#aaa;border:0;border-radius:20px;padding:9px 4px;font-weight:800}
+.switch button.active{background:#FFD700;color:#000}
+.icon-btn{background:#1c1c1c;color:#FFD700;width:46px;height:46px;border-radius:50%;border:1px solid #FFD700;font-size:22px;position:relative}
+.badge{position:absolute;top:-5px;right:-5px;background:red;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.container{max-width:920px;margin:auto;padding:12px}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px 15px;font-weight:800}
+.btn-yellow{background:#FFD700;color:#000}
+.btn-outline{background:none;color:#FFD700;border:2px solid #FFD700}
+.btn-white{background:#fff;color:#000}
+.btn-red{background:#c81e1e;color:#fff}
+.btn-green{background:#16a34a;color:#fff}
+.full{width:100%}
+.flex{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #333;background:#000;color:#fff;font-size:15px}
+label{font-size:12px;color:#FFD700;font-weight:800;text-transform:uppercase}
+.box{background:#141414;border:1px solid #333;border-radius:13px;padding:15px;margin:11px 0}
+.muted{font-size:13px;color:#aaa;line-height:1.55}
+.time{color:#FFD700;font-size:12px;font-weight:800}
+.tabs{display:flex;gap:8px;margin:11px 0}
+.tabs button{flex:1;background:#1c1c1c;color:#aaa}
+.tabs button.active{background:#FFD700;color:#000}
+.searchbar{display:flex;align-items:center;gap:8px;background:#1c1c1c;border-radius:25px;padding:0 14px;margin:10px 0}
+.searchbar input{border:0;background:none;margin:0}
+.folder{background:#141414;border:1px solid #FFD700;border-radius:14px;padding:14px;margin:12px 0;cursor:pointer}
+.folder-head{display:flex;align-items:center;gap:12px}
+.folder-icon{font-size:38px}
+.folder h3{color:#FFD700}
+.movie{background:#141414;border:1px solid #333;border-radius:13px;overflow:hidden;display:flex;margin:11px 0}
+.poster{width:125px;min-height:165px;object-fit:cover;background:linear-gradient(135deg,#FFD700,#8a6d00);color:#000;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:900}
+.movie-body{padding:12px;flex:1}
+img.preview{width:100%;max-height:230px;object-fit:cover;border-radius:9px;margin:8px 0}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #333;display:flex;z-index:60}
+.bottom-nav button{flex:1;background:none;color:#999;font-size:11px;padding:7px 0;display:flex;flex-direction:column;align-items:center}
+.bottom-nav button.active{color:#FFD700}
+.bottom-nav b{font-size:22px}
+.profile{display:flex;align-items:center;gap:12px;background:#141414;border:1px solid #FFD700;border-radius:13px;padding:12px;margin:10px 0}
+.avatar{width:50px;height:50px;border-radius:50%;background:#FFD700;color:#000;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.stats{display:flex;gap:8px;margin:10px 0}
+.stat{flex:1;background:#000;border:1px solid #333;border-radius:10px;padding:12px 3px;text-align:center}
+.stat b{display:block;color:#FFD700;font-size:17px}
+.stat span{font-size:11px;color:#aaa}
+.alert{background:#132a1a;border:1px solid #16a34a;padding:12px;border-radius:9px;margin:10px 0}
+.warn{background:#2a1e00;border:1px solid #FFD700;padding:12px;border-radius:9px;margin:10px 0}
+.error{background:#2a0f0f;border:1px solid #c81e1e;padding:12px;border-radius:9px;margin:10px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
+.modal.open{display:flex}
+.modal-box{background:#141414;width:100%;max-width:550px;max-height:92vh;overflow:auto;border:1px solid #FFD700;border-radius:15px;padding:19px}
+.close{float:right;font-size:23px;cursor:pointer}
+video{width:100%;border-radius:10px;background:#000}
+.video-wrap{position:relative}
+.watermark{position:absolute;top:10px;left:10px;z-index:5;background:rgba(0,0,0,.7);color:#FFD700;padding:6px 9px;border-radius:6px;font-size:11px;font-weight:900}
+.lock{background:#000;border:1px solid #FFD700;border-radius:12px;padding:18px;margin:12px 0;text-align:center;font-size:23px}
+.upload{border:2px dashed #FFD700;border-radius:14px;padding:25px 10px;margin:10px 0;text-align:center;background:#000;color:#FFD700;cursor:pointer;font-size:19px;font-weight:800}
+.progress{height:14px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0}
+.bar{height:100%;background:#FFD700;width:0}
+.chat-msg{display:flex;gap:8px;margin:10px 0}
+.chat-avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.chat-avatar img{width:100%;height:100%;object-fit:cover}
+.bubble{background:#FFD700;color:#000;border-radius:18px;padding:9px 13px;max-width:82%}
+.bubble b{display:block;font-size:12px}
+.chat-row{display:flex;gap:8px}
+.chat-row input{margin:0;border-radius:24px;background:#1c1c1c}
+.status-row{display:flex;gap:14px;overflow-x:auto;padding:10px 2px}
+.status{text-align:center;width:72px;flex-shrink:0;cursor:pointer}
+.ring{width:64px;height:64px;border-radius:50%;border:3px solid #FFD700;margin:auto;overflow:hidden;background:#FFD700;color:#000;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center}
+.ring img{width:100%;height:100%;object-fit:cover}
+.notif{padding:12px 0;border-bottom:1px solid #333}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid #333;text-align:left;font-size:13px}
+.hero{text-align:center;padding:22px 10px}
+.hero h1{color:#FFD700;font-size:38px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo">K <small>KWATHU</small></div>
+    <div id="topIcons"></div>
+  </div>
+
+  <div class="switch" id="roleSwitch">
+    <button id="swFan" onclick="App.switchRole('fan')">▶ Fan</button>
+    <button id="swTranslator" onclick="App.switchRole('translator')">🎤 Translator</button>
+    <button id="swAdmin" onclick="App.switchRole('admin')">🛡 Admin</button>
+  </div>
+</header>
+
+<div id="errorBox"></div>
+<main id="root"></main>
+<div id="bottomNav"></div>
+
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <span class="close" onclick="App.closeModal()">✕</span>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+window.onerror=function(m,s,l){
+  document.getElementById("errorBox").innerHTML=
+  '<div class="error">ERROR: '+m+' line '+l+'</div>';
+};
+
+const CFG={
+  adminPin:"CH140520",
+  adminNumber:"0983209805",
+  price:600,
+  translatorShare:500,
+  kwathuShare:100,
+  minPayout:2000
+};
+
+const SUPABASE_URL="https://awfmevkpwukivfgcgmom.supabase.co";
+const SUPABASE_KEY="sb_publishable_rO7hrGgqIuZ_azhX4vo1WA_gywY-h7G";
+
+firebase.initializeApp({
+  apiKey:"AIzaSyDzBVALB5qGZ8sIkAeUO4_J2927Ah-CGF4",
+  authDomain:"kwathu-inc.firebaseapp.com",
+  projectId:"kwathu-inc",
+  storageBucket:"kwathu-inc.firebasestorage.app",
+  messagingSenderId:"677298988116",
+  appId:"1:677298988116:web:8176a680e193c3aabeb9c1"
+});
+const db=firebase.firestore();
+
+const S={
+  role:localStorage.kwathu_role||"fan",
+  page:"fanLogin",
+  auth:"login",
+  translatorAuth:"login",
+  fan:localStorage.kwathu_fan||"",
+  translator:localStorage.kwathu_translator||"",
+  admin:localStorage.kwathu_admin==="yes",
+  movies:[],translators:[],payments:[],
+  customers:[],notifications:[],statuses:[],chat:[],
+  search:"",openFolder:"",lang:localStorage.kwathu_lang||"en"
+};
+
+function esc(v){
+  return String(v||"").replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;").trim().slice(0,800);
+}
+function phoneOk(p){return /^[0-9+\s]{9,13}$/.test(p||"");}
+function isFree(m){return m.part==="Part 1";}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+async function hash(text){
+  const data=new TextEncoder().encode(text+"KWATHU_SALT_2026");
+  const buf=await crypto.subtle.digest("SHA-256",data);
+  return [...new Uint8Array(buf)]
+    .map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+function ago(t){
+  if(!t)return "";
+  const m=Math.floor((Date.now()-t)/60000);
+  if(m<1)return "just now";
+  if(m<60)return m+" min ago";
+  if(m<1440)return Math.floor(m/60)+" hours ago";
+  return Math.floor(m/1440)+" days ago";
+}
+
+function nextMonday(){
+  const d=new Date();d.setHours(9,0,0,0);
+  let add=(8-d.getDay())%7;
+  if(add===0&&new Date()>d)add=7;
+  d.setDate(d.getDate()+add);
+  return d.toDateString()+" 9AM";
+}
+
+function myPhone(){
+  if(S.role==="fan")return S.fan;
+  if(S.role==="translator")return S.translator;
+  if(S.role==="admin")return "admin";
+  return "";
+}
+
+function myNotifications(){
+  return S.notifications.filter(n=>
+    n.to===myPhone()||
+    (n.to==="allFans"&&S.role==="fan")
+  ).sort((a,b)=>b.createdAt-a.createdAt);
+}
+
+function unreadCount(){
+  return myNotifications().filter(n=>
+    n.to==="allFans"
+      ? !(n.readBy||[]).includes(myPhone())
+      : !n.read
+  ).length;
+}
+
+async function notify(to,title,text){
+  try{
+    await db.collection("notifications").add({
+      to:to,title:title,text:text,
+      read:false,readBy:[],createdAt:Date.now()
+    });
+  }catch(e){}
+}
+
+function fanData(){
+  const f=S.customers.find(x=>x.phone===S.fan);
+  return {
+    phone:S.fan,
+    name:f?f.fullName:"Fan",
+    pic:f?f.profilePic||"":""
+  };
+}
+
+function avatar(name,pic,cls){
+  return '<div class="'+(cls||"avatar")+'">'+
+    (pic?'<img src="'+pic+'">':esc((name||"K").charAt(0).toUpperCase()))+
+  '</div>';
+}
+
+function imageToBase64(file){
+  return new Promise(resolve=>{
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    img.onload=function(){
+      const scale=Math.min(1,800/img.width);
+      const c=document.createElement("canvas");
+      c.width=img.width*scale;
+      c.height=img.height*scale;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      resolve(c.toDataURL("image/jpeg",0.7));
+    };
+    img.onerror=function(){resolve("");};
+    img.src=url;
+  });
+}
+
+const App={
+  switchRole(role){
+    S.role=role;
+    localStorage.kwathu_role=role;
+    if(role==="fan")S.page=S.fan?"home":"fanLogin";
+    if(role==="translator")S.page=S.translator?"shop":"translatorLogin";
+    if(role==="admin")S.page="adminTranslators";
+    this.render();
+    window.scrollTo(0,0);
+  },
+
+  setPage(page){
+    S.page=page;
+    history.pushState({page:page,role:S.role},"");
+    this.render();
+    window.scrollTo(0,0);
+  },
+
+  closeModal(){
+    document.getElementById("modal").classList.remove("open");
+    const v=document.querySelector("#modalContent video");
+    if(v)v.pause();
+  },
+
+  openModal(html){
+    document.getElementById("modalContent").innerHTML=html;
+    document.getElementById("modal").classList.add("open");
+    history.pushState({modal:true,page:S.page,role:S.role},"");
+  },
+
+  renderTop(){
+    document.getElementById("swFan").className=
+      S.role==="fan"?"active":"";
+    document.getElementById("swTranslator").className=
+      S.role==="translator"?"active":"";
+    document.getElementById("swAdmin").className=
+      S.role==="admin"?"active":"";
+
+    const count=unreadCount();
+    document.getElementById("topIcons").innerHTML=
+      myPhone()
+      ? '<button class="icon-btn" onclick="App.setPage(\'notifications\')">🔔'+
+        (count?'<span class="badge">'+count+'</span>':"")+
+        '</button>'
+      : "";
+  },
+
+  renderNav(){
+    const btn=(page,icon,label)=>
+      '<button class="'+(S.page===page?"active":"")+
+      '" onclick="App.setPage(\''+page+'\')"><b>'+icon+'</b>'+label+'</button>';
+
+    let html="";
+    if(S.role==="fan"&&S.fan){
+      html='<div class="bottom-nav">'+
+        btn("home","▶","Movies")+
+        btn("messages","💬","Messages")+
+        btn("saved","⬇","Saved")+
+        btn("me","👤","Me")+
+      '</div>';
+    }
+    if(S.role==="translator"&&S.translator){
+      html='<div class="bottom-nav">'+
+        btn("shop","🏪","Shop")+
+        btn("sell","＋","Sell")+
+        btn("fans","👥","Fans")+
+        btn("myMovies","▶","Movies")+
+      '</div>';
+    }
+    if(S.role==="admin"&&S.admin){
+      html='<div class="bottom-nav">'+
+        btn("adminTranslators","🎤","Translators")+
+        btn("adminPayouts","💰","Payouts")+
+        btn("adminMovies","▶","Movies")+
+        btn("adminFans","👥","Fans")+
+      '</div>';
+    }
+    document.getElementById("bottomNav").innerHTML=html;
+  },
+
+  render(){
+    this.renderTop();
+    this.renderNav();
+
+    const pages={
+      fanLogin:fanLoginPage,
+      home:fanHomePage,
+      messages:messagesPage,
+      saved:savedPage,
+      me:mePage,
+      notifications:notificationsPage,
+      translatorLogin:translatorLoginPage,
+      shop:shopPage,
+      sell:sellPage,
+      fans:fansPage,
+      myMovies:myMoviesPage,
+      adminTranslators:adminTranslatorsPage,
+      adminPayouts:adminPayoutsPage,
+      adminMovies:adminMoviesPage,
+      adminFans:adminFansPage
+    };
+
+    const page=pages[S.page]||fanLoginPage;
+    document.getElementById("root").innerHTML=page();
+    renderChat();
+    if(S.page==="saved")refreshDownloads();
+  }
+};
+
+/* FAN FIRST PAGE */
+function fanLoginPage(){
+  if(S.fan){S.page="home";return fanHomePage();}
+
+  const login=S.auth==="login";
+  return `
+  <div class="container">
+    <div class="hero">
+      <h1>KWATHU</h1>
+      <p class="muted">Part 1 FREE · Part 2+ K600</p>
+    </div>
+
+    <div class="tabs">
+      <button class="${login?"active":""}"
+        onclick="S.auth='login';App.render()">Login</button>
+      <button class="${!login?"active":""}"
+        onclick="S.auth='create';App.render()">Create Account</button>
+    </div>
+
+    ${login?`
+    <div class="box">
+      <h2>Fan Login</h2>
+      <input id="fanLoginPhone" placeholder="Phone number">
+      <input id="fanLoginPass" type="password" placeholder="Password">
+      <button class="btn-yellow full" onclick="loginFan()">Login</button>
+      <div id="fanLoginMsg"></div>
+    </div>`:`
+    <div class="box">
+      <h2>Create Fan Account</h2>
+      <input id="fanName" placeholder="Full name">
+      <input id="fanPhone" placeholder="Phone number">
+      <input id="fanPass" type="password" placeholder="Password">
+      <button class="btn-yellow full" onclick="createFan()">Create Account</button>
+      <div id="fanCreateMsg"></div>
+    </div>`}
+  </div>`;
+}
+
+async function createFan(){
+  const name=esc(document.getElementById("fanName").value);
+  const phone=document.getElementById("fanPhone").value.trim();
+  const pass=document.getElementById("fanPass").value;
+  const msg=document.getElementById("fanCreateMsg");
+
+  if(!name||!phoneOk(phone)||pass.length<4){
+    msg.innerHTML='<div class="error">Fill name, phone, password 4+ characters.</div>';
+    return;
+  }
+
+  await db.collection("customers").doc(phone).set({
+    phone:phone,fullName:name,
+    passHash:await hash(pass),
+    createdAt:Date.now()
+  },{merge:true});
+
+  S.fan=phone;
+  localStorage.kwathu_fan=phone;
+  S.page="home";
+  App.render();
+}
+
+async function loginFan(){
+  const phone=document.getElementById("fanLoginPhone").value.trim();
+  const pass=document.getElementById("fanLoginPass").value;
+  const found=S.customers.find(c=>
+    c.phone===phone
+  );
+
+  if(!found||found.passHash!==await hash(pass)){
+    document.getElementById("fanLoginMsg").innerHTML=
+      '<div class="error">Wrong phone or password.</div>';
+    return;
+  }
+
+  S.fan=phone;
+  localStorage.kwathu_fan=phone;
+  S.page="home";
+  App.render();
+}
+
+function fanProfileTop(){
+  const f=fanData();
+  return `<div class="profile">${avatar(f.name,f.pic)}
+    <div><h3>${esc(f.name)}</h3>
+    <p class="muted">${esc(f.phone)}</p></div></div>`;
+}
+
+function statusRow(){
+  const list=S.statuses.filter(s=>s.expiresAt>Date.now());
+  if(!list.length)return "";
+  return '<div class="status-row">'+list.map(s=>`
+    <div class="status" onclick="openStatus('${s.id}')">
+      <div class="ring">
+        ${s.profilePic||s.photo
+          ? `<img src="${s.profilePic||s.photo}">`
+          : esc((s.name||"K").charAt(0))}
+      </div>
+      <span>${esc((s.name||"").split(" ")[0])}</span>
+    </div>`).join("")+'</div>';
+}
+
+function movieCard(m){
+  return `
+  <div class="movie">
+    ${m.poster
+      ? `<img class="poster" src="${m.poster}">`
+      : `<div class="poster">${esc(m.title)}</div>`}
+    <div class="movie-body">
+      <h3>${esc(m.title)}</h3>
+      <p class="muted">${esc(m.part)} · ${esc(m.ownerName||"")}</p>
+      <p class="time">${ago(m.createdAt)}</p>
+      <button class="btn-yellow full" onclick="openMovie('${m.id}')">
+        ${isFree(m)?"▶ Watch FREE":"🔒 Watch K600"}
+      </button>
+      <button class="btn-outline full" style="margin-top:6px"
+        onclick="downloadMovie('${m.id}')">⬇ Save Offline</button>
+    </div>
+  </div>`;
+}
+
+function foldersHtml(){
+  const q=S.search.toLowerCase();
+  const movies=S.movies
+    .filter(m=>m.status==="approved")
+    .filter(m=>!q||m.title.toLowerCase().includes(q)||
+      (m.ownerName||"").toLowerCase().includes(q))
+    .sort((a,b)=>b.createdAt-a.createdAt);
+
+  const folders={};
+  movies.forEach(m=>{
+    const key=m.owner||"unknown";
+    if(!folders[key])folders[key]=[];
+    folders[key].push(m);
+  });
+
+  const keys=Object.keys(folders);
+  if(!keys.length)return '<div class="box">No movies yet.</div>';
+
+  return keys.map(owner=>{
+    const list=folders[owner];
+    const name=list[0].ownerName||owner;
+    const open=S.openFolder===owner||q;
+
+    return `
+    <div class="folder" onclick="toggleFolder('${owner}')">
+      <div class="folder-head">
+        <div class="folder-icon">📁</div>
+        <div>
+          <h3>${esc(name)}</h3>
+          <p class="muted">${list.length} translated movies · Tap to ${open?"close":"open"}</p>
+        </div>
+      </div>
+    </div>
+    ${open?list.map(movieCard).join(""):""}`;
+  }).join("");
+}
+
+function toggleFolder(owner){
+  S.openFolder=S.openFolder===owner?"":owner;
+  App.render();
+}
+
+function fanHomePage(){
+  return `
+  <div class="container">
+    ${fanProfileTop()}
+    ${statusRow()}
+    <div id="downloadStatus"></div>
+    <div class="searchbar">🔎
+      <input placeholder="Search movie or translator"
+        value="${esc(S.search)}"
+        oninput="S.search=this.value;document.getElementById('folders').innerHTML=foldersHtml()">
+    </div>
+    <h2>Translator Folders</h2>
+    <div id="folders">${foldersHtml()}</div>
+  </div>`;
+}
+/* OPEN MOVIE + PAY K600 */
+function paidFor(movieId){
+  return S.payments.find(p=>
+    p.movieId===movieId &&
+    p.status==="approved" &&
+    p.from===S.fan
+  );
+}
+
+function openMovie(id){
+  const m=S.movies.find(x=>x.id===id);
+  if(!m)return;
+  const paid=paidFor(id);
+
+  let body="";
+  if(isFree(m)||paid){
+    body=`
+      <div class="video-wrap">
+        <div class="watermark">KWATHU ${paid?esc(paid.from):"FREE"}</div>
+        <video controls controlsList="nodownload" src="${m.videoUrl}"></video>
+      </div>
+      <div id="downloadStatus"></div>
+      <button class="btn-green full" onclick="downloadMovie('${m.id}')">
+        ⬇ Save Offline
+      </button>`;
+  }else{
+    body=`
+      <div class="lock">🔒 K600
+        <p class="muted">
+          Translator K500 · Kwathu K100<br>
+          Paid weekly Monday
+        </p>
+      </div>
+      <input id="payPhone" value="${esc(S.fan)}" placeholder="Your phone">
+      <button id="payBtn" class="btn-yellow full"
+        onclick="payWithPayChangu('${m.id}')">
+        Pay K600 with PayChangu
+      </button>
+      <div id="payMsg"></div>`;
+  }
+
+  App.openModal(`
+    <h2 style="color:#FFD700">${esc(m.title)}</h2>
+    <p class="muted">${esc(m.part)} · ${esc(m.ownerName||"")} · ${ago(m.createdAt)}</p>
+    <p class="muted">${esc(m.desc||"")}</p>
+    ${body}
+  `);
+}
+
+async function payWithPayChangu(movieId){
+  const m=S.movies.find(x=>x.id===movieId);
+  const phone=document.getElementById("payPhone").value.trim();
+  const btn=document.getElementById("payBtn");
+  const msg=document.getElementById("payMsg");
+
+  if(!phoneOk(phone)){
+    msg.innerHTML='<div class="error">Enter correct phone.</div>';
+    return;
+  }
+
+  btn.disabled=true;
+  btn.innerText="Opening PayChangu...";
+
+  try{
+    const doc=await db.collection("payments").add({
+      type:"movie",
+      movieId:movieId,
+      from:S.fan||phone,
+      to:m.owner,
+      translatorName:m.ownerName||"",
+      amount:600,
+      translatorShare:500,
+      kwathuShare:100,
+      payoutStatus:"unpaid",
+      method:"PayChangu",
+      status:"pending_paychangu",
+      createdAt:Date.now()
+    });
+
+    const returnUrl=location.origin+location.pathname+
+      "?paychangu=return&paymentId="+doc.id;
+
+    const res=await fetch(
+      SUPABASE_URL+"/functions/v1/paychangu-create",
+      {
+        method:"POST",
+        headers:{
+          "apikey":SUPABASE_KEY,
+          "Authorization":"Bearer "+SUPABASE_KEY,
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          amount:600,
+          title:m.title+" "+m.part,
+          email:phone.replace(/\D/g,"")+"@kwathu.app",
+          returnUrl:returnUrl
+        })
+      }
+    );
+
+    const data=await res.json();
+    const url=(data.data&&data.data.checkout_url)||data.checkout_url;
+    if(!url)throw new Error(data.message||"PayChangu link failed");
+
+    await doc.update({
+      txRef:(data.data&&data.data.tx_ref)||""
+    });
+
+    location.href=url;
+  }catch(e){
+    msg.innerHTML='<div class="error">'+esc(e.message)+'</div>';
+    btn.disabled=false;
+    btn.innerText="Pay K600 with PayChangu";
+  }
+}
+
+/* OFFLINE DOWNLOADS */
+const Offline={
+  db:null,
+  open(){
+    return new Promise(resolve=>{
+      const req=indexedDB.open("KwathuOfflineDB",1);
+      req.onupgradeneeded=e=>{
+        e.target.result.createObjectStore("downloads",{keyPath:"id"});
+      };
+      req.onsuccess=e=>{this.db=e.target.result;resolve();};
+    });
+  },
+  save(item){
+    return new Promise(resolve=>{
+      const req=this.db.transaction("downloads","readwrite")
+        .objectStore("downloads").put(item);
+      req.onsuccess=resolve;
+    });
+  },
+  all(){
+    return new Promise(resolve=>{
+      const req=this.db.transaction("downloads")
+        .objectStore("downloads").getAll();
+      req.onsuccess=()=>resolve(req.result||[]);
+    });
+  },
+  get(id){
+    return new Promise(resolve=>{
+      const req=this.db.transaction("downloads")
+        .objectStore("downloads").get(id);
+      req.onsuccess=()=>resolve(req.result);
+    });
+  },
+  remove(id){
+    return new Promise(resolve=>{
+      const tx=this.db.transaction("downloads","readwrite");
+      tx.objectStore("downloads").delete(id);
+      tx.oncomplete=resolve;
+    });
+  }
+};
+
+async function downloadMovie(id){
+  const m=S.movies.find(x=>x.id===id);
+  const paid=paidFor(id);
+
+  if(!isFree(m)&&!paid){
+    openMovie(id);
+    return;
+  }
+
+  let status=document.getElementById("downloadStatus");
+  if(!status){
+    App.closeModal();
+    App.setPage("saved");
+    await sleep(150);
+    status=document.getElementById("downloadStatus");
+  }
+
+  status.innerHTML=`
+    <div class="warn">Downloading...
+      <div class="progress"><div class="bar" id="dlBar"></div></div>
+      <span id="dlPercent">0%</span>
+    </div>`;
+
+  try{
+    await Offline.open();
+    const res=await fetch(m.videoUrl);
+    const total=Number(res.headers.get("Content-Length"))||0;
+    const reader=res.body.getReader();
+    let received=0;
+    const chunks=[];
+
+    while(true){
+      const part=await reader.read();
+      if(part.done)break;
+      chunks.push(part.value);
+      received+=part.value.length;
+      if(total){
+        const p=Math.round(received/total*100);
+        document.getElementById("dlBar").style.width=p+"%";
+        document.getElementById("dlPercent").innerText=p+"%";
+      }
+    }
+
+    const blob=new Blob(chunks,{type:"video/mp4"});
+    await Offline.save({
+      id:id,
+      title:m.title,
+      part:m.part,
+      blob:blob,
+      size:blob.size,
+      phone:paid?paid.from:"FREE",
+      savedAt:Date.now()
+    });
+
+    status.innerHTML='<div class="alert">Saved offline.</div>';
+    refreshDownloads();
+  }catch(e){
+    status.innerHTML='<div class="error">Download failed. Check network.</div>';
+  }
+}
+
+function savedPage(){
+  return `
+  <div class="container">
+    ${fanProfileTop()}
+    <h2>⬇ Saved Offline</h2>
+    <div id="downloadStatus"></div>
+    <div id="downloadList"></div>
+  </div>`;
+}
+
+async function refreshDownloads(){
+  const list=document.getElementById("downloadList");
+  if(!list)return;
+  await Offline.open();
+  const items=(await Offline.all())
+    .sort((a,b)=>b.savedAt-a.savedAt);
+
+  list.innerHTML=items.length?items.map(d=>`
+    <div class="box">
+      <h3>${esc(d.title)} ${esc(d.part)}</h3>
+      <p class="muted">${(d.size/1048576).toFixed(1)}MB · ${ago(d.savedAt)}</p>
+      <div class="flex">
+        <button class="btn-yellow" onclick="playOffline('${d.id}')">▶ Play Offline</button>
+        <button class="btn-red" onclick="deleteDownload('${d.id}')">Delete</button>
+      </div>
+      <div id="offline-${d.id}"></div>
+    </div>`).join(""):'<div class="box">No saved movies.</div>';
+}
+
+async function playOffline(id){
+  await Offline.open();
+  const d=await Offline.get(id);
+  if(!d)return;
+  document.getElementById("offline-"+id).innerHTML=`
+    <div class="video-wrap">
+      <div class="watermark">KWATHU ${esc(d.phone)}</div>
+      <video controls controlsList="nodownload"
+        src="${URL.createObjectURL(d.blob)}"></video>
+    </div>`;
+}
+
+async function deleteDownload(id){
+  if(!confirm("Delete saved movie?"))return;
+  await Offline.open();
+  await Offline.remove(id);
+  refreshDownloads();
+}
+
+/* MESSAGES */
+function messagesPage(){
+  return `
+  <div class="container">
+    ${fanProfileTop()}
+    <h2>💬 Messages</h2>
+    <div class="box">
+      <div id="chatList"></div>
+      <div class="chat-row">
+        <input id="chatInput" maxlength="120"
+          placeholder="Write..."
+          onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn-yellow" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderChat(){
+  const box=document.getElementById("chatList");
+  if(!box)return;
+
+  box.innerHTML=S.chat.length?S.chat.map(m=>{
+    const f=S.customers.find(x=>x.phone===m.phone);
+    return `
+    <div class="chat-msg">
+      ${avatar(m.firstName,f?f.profilePic:"","chat-avatar")}
+      <div class="bubble">
+        <b>${esc(m.firstName)}</b>${esc(m.text)}
+      </div>
+    </div>`;
+  }).join(""):'<p class="muted">No messages yet.</p>';
+}
+
+async function sendChat(){
+  const input=document.getElementById("chatInput");
+  const text=esc(input.value);
+  if(!S.fan||!text)return;
+  input.value="";
+
+  const f=fanData();
+  await db.collection("chat").add({
+    firstName:f.name.split(" ")[0],
+    text:text,
+    phone:S.fan,
+    createdAt:Date.now()
+  });
+
+  const snap=await db.collection("chat")
+    .orderBy("createdAt","desc").get();
+  snap.docs.slice(15).forEach(d=>d.ref.delete());
+}
+
+/* STATUS */
+function openStatus(id){
+  const s=S.statuses.find(x=>x.id===id);
+  if(!s)return;
+  App.openModal(`
+    <h3>${esc(s.name)}</h3>
+    <p class="time">${ago(s.createdAt)}</p>
+    ${s.photo?`<img class="preview" src="${s.photo}">`:""}
+    <h3 style="text-align:center">${esc(s.text)}</h3>
+  `);
+}
+
+/* NOTIFICATIONS */
+function notificationsPage(){
+  const list=myNotifications();
+  return `
+  <div class="container">
+    <h2>🔔 Notifications</h2>
+    <div class="flex">
+      <button class="btn-yellow" onclick="readNotifications()">Read All</button>
+      <button class="btn-red" onclick="clearNotifications()">Clear</button>
+    </div>
+    <div class="box">
+      ${list.length?list.map(n=>`
+        <div class="notif">
+          <b>${esc(n.title)}</b>
+          <p class="muted">${esc(n.text)}</p>
+          <span class="time">${ago(n.createdAt)}</span>
+        </div>`).join(""):"No notifications."}
+    </div>
+  </div>`;
+}
+
+async function readNotifications(){
+  for(const n of myNotifications()){
+    if(n.to==="allFans"){
+      if(!(n.readBy||[]).includes(myPhone())){
+        await db.collection("notifications").doc(n.id).update({
+          readBy:[...(n.readBy||[]),myPhone()]
+        });
+      }
+    }else if(!n.read){
+      await db.collection("notifications").doc(n.id)
+        .update({read:true});
+    }
+  }
+  App.render();
+}
+
+async function clearNotifications(){
+  for(const n of myNotifications()){
+    if(n.to!=="allFans"){
+      await db.collection("notifications").doc(n.id).delete();
+    }
+  }
+  readNotifications();
+}
+
+/* FAN ME */
+function mePage(){
+  const f=fanData();
+  return `
+  <div class="container">
+    <div class="profile" onclick="document.getElementById('fanPic').click()">
+      ${avatar(f.name,f.pic)}
+      <div>
+        <h3>${esc(f.name)}</h3>
+        <p class="muted">${esc(f.phone)}<br>Tap photo to change</p>
+      </div>
+    </div>
+    <input id="fanPic" type="file" accept="image/*"
+      class="hidden" onchange="changeFanPic(this)">
+
+    <div class="box">
+      <h2>KWATHU</h2>
+      <p class="muted">
+        Part 1 FREE<br>
+        Part 2+ K600<br>
+        Translator K500 · Kwathu K100<br>
+        Weekly Monday payout
+      </p>
+    </div>
+
+    <button class="btn-white full" onclick="logoutFan()">Logout</button>
+  </div>`;
+}
+
+async function changeFanPic(input){
+  if(!input.files[0])return;
+  await db.collection("customers").doc(S.fan).update({
+    profilePic:await imageToBase64(input.files[0])
+  });
+}
+
+function logoutFan(){
+  localStorage.removeItem("kwathu_fan");
+  S.fan="";
+  S.page="fanLogin";
+  App.render();
+}
+/* TRANSLATOR LOGIN / CREATE SHOP */
+function translatorLoginPage(){
+  if(S.translator){S.page="shop";return shopPage();}
+  const login=S.translatorAuth==="login";
+
+  return `
+  <div class="container">
+    <h2>🎤 Translator</h2>
+    <div class="tabs">
+      <button class="${login?"active":""}"
+        onclick="S.translatorAuth='login';App.render()">Login</button>
+      <button class="${!login?"active":""}"
+        onclick="S.translatorAuth='create';App.render()">Create Shop</button>
+    </div>
+
+    ${login?`
+    <div class="box">
+      <input id="transLoginPhone" placeholder="Phone">
+      <input id="transLoginPass" type="password" placeholder="Password">
+      <button class="btn-yellow full" onclick="loginTranslator()">Login</button>
+      <div id="transLoginMsg"></div>
+    </div>`:`
+    <div class="box">
+      <div class="alert">No rent. Earn K500 from every K600 sale. Paid Monday.</div>
+      <input id="regName" placeholder="Full name">
+      <input id="regPhone" placeholder="Phone">
+      <input id="regNID" placeholder="National ID number">
+      <input id="regDistrict" placeholder="District">
+      <input id="regPass" type="password" placeholder="Password">
+      <input id="regAirtel" placeholder="Your Airtel number">
+      <input id="regMpamba" placeholder="Your Mpamba number">
+      <label>Payout network</label>
+      <select id="regNetwork">
+        <option>Airtel</option>
+        <option>TNM Mpamba</option>
+      </select>
+      <label>ID photo</label>
+      <input id="regID" type="file" accept="image/*">
+      <button class="btn-yellow full" onclick="createTranslator()">Create Shop</button>
+      <div id="regMsg"></div>
+    </div>`}
+  </div>`;
+}
+
+async function createTranslator(){
+  const name=esc(document.getElementById("regName").value);
+  const phone=document.getElementById("regPhone").value.trim();
+  const nid=esc(document.getElementById("regNID").value);
+  const district=esc(document.getElementById("regDistrict").value);
+  const pass=document.getElementById("regPass").value;
+  const airtel=document.getElementById("regAirtel").value.trim();
+  const mpamba=document.getElementById("regMpamba").value.trim();
+  const network=document.getElementById("regNetwork").value;
+  const idFile=document.getElementById("regID").files[0];
+  const msg=document.getElementById("regMsg");
+
+  if(!name||!phoneOk(phone)||!nid||!district||pass.length<4||
+     !phoneOk(airtel)||!phoneOk(mpamba)||!idFile){
+    msg.innerHTML='<div class="error">Fill everything correctly.</div>';
+    return;
+  }
+
+  await db.collection("translators").doc(phone).set({
+    phone:phone,fullName:name,nid:nid,district:district,
+    passHash:await hash(pass),
+    transAirtel:airtel,transMpamba:mpamba,
+    payoutNetwork:network,
+    payoutNumber:network==="Airtel"?airtel:mpamba,
+    idPhoto:await imageToBase64(idFile),
+    status:"approved",
+    createdAt:Date.now()
+  },{merge:true});
+
+  notify("admin","New Translator",name+" "+phone);
+  S.translator=phone;
+  localStorage.kwathu_translator=phone;
+  S.page="shop";
+  App.render();
+  alert("Shop created. No rent.");
+}
+
+async function loginTranslator(){
+  const phone=document.getElementById("transLoginPhone").value.trim();
+  const pass=document.getElementById("transLoginPass").value;
+  const t=S.translators.find(x=>x.phone===phone);
+
+  if(!t||t.passHash!==await hash(pass)){
+    document.getElementById("transLoginMsg").innerHTML=
+      '<div class="error">Wrong phone or password.</div>';
+    return;
+  }
+
+  S.translator=phone;
+  localStorage.kwathu_translator=phone;
+  S.page="shop";
+  App.render();
+}
+
+function translatorData(){
+  const me=S.translators.find(t=>t.phone===S.translator);
+  const mine=S.movies.filter(m=>m.owner===S.translator);
+  const sales=S.payments.filter(p=>
+    p.type==="movie"&&p.to===S.translator
+  );
+  const unpaid=sales.filter(p=>
+    p.status==="approved"&&p.payoutStatus!=="paid"
+  );
+  return {me,mine,sales,unpaid,earned:unpaid.length*500};
+}
+
+function shopPage(){
+  const d=translatorData();
+  const me=d.me;
+  if(!me)return '<div class="container"><div class="warn">Loading shop...</div></div>';
+
+  return `
+  <div class="container">
+    <h2>🏪 My Shop Folder</h2>
+    <div class="profile" onclick="document.getElementById('transPic').click()">
+      ${avatar(me.fullName,me.profilePic)}
+      <div><h3>${esc(me.fullName)}</h3>
+      <p class="muted">${esc(me.phone)}<br>Tap photo to change</p></div>
+    </div>
+    <input id="transPic" type="file" accept="image/*"
+      class="hidden" onchange="changeTranslatorPic(this)">
+
+    <div class="stats">
+      <div class="stat"><b>${d.mine.length}</b><span>Movies</span></div>
+      <div class="stat"><b>${d.unpaid.length}</b><span>Sales</span></div>
+      <div class="stat"><b>K${d.earned}</b><span>Monday</span></div>
+    </div>
+
+    <div class="alert">
+      Shop approved · No rent<br>
+      Next payout: ${nextMonday()}<br>
+      Under K2,000 rolls to next week
+    </div>
+
+    <div class="box">
+      <h3>Payout Number</h3>
+      <select id="payoutNetwork">
+        <option ${me.payoutNetwork==="Airtel"?"selected":""}>Airtel</option>
+        <option ${me.payoutNetwork==="TNM Mpamba"?"selected":""}>TNM Mpamba</option>
+      </select>
+      <input id="payoutNumber" value="${esc(me.payoutNumber||"")}">
+      <button class="btn-yellow full" onclick="savePayoutNumber()">Save</button>
+    </div>
+
+    <div class="box">
+      <h3>Post Status</h3>
+      <input id="statusText" maxlength="120" placeholder="Part 2 today 7pm">
+      <input id="statusPhoto" type="file" accept="image/*">
+      <button class="btn-yellow full" onclick="postStatus()">Post Status</button>
+    </div>
+
+    <button class="btn-white full" onclick="logoutTranslator()">Logout</button>
+  </div>`;
+}
+
+async function changeTranslatorPic(input){
+  if(!input.files[0])return;
+  await db.collection("translators").doc(S.translator).update({
+    profilePic:await imageToBase64(input.files[0])
+  });
+}
+
+async function savePayoutNumber(){
+  await db.collection("translators").doc(S.translator).update({
+    payoutNetwork:document.getElementById("payoutNetwork").value,
+    payoutNumber:document.getElementById("payoutNumber").value.trim()
+  });
+  alert("Payout number saved.");
+}
+
+async function postStatus(){
+  const me=translatorData().me;
+  const text=esc(document.getElementById("statusText").value);
+  const photo=document.getElementById("statusPhoto").files[0];
+  if(!text&&!photo)return alert("Write text or add photo.");
+
+  await db.collection("statuses").add({
+    owner:S.translator,
+    name:me.fullName,
+    profilePic:me.profilePic||"",
+    text:text,
+    photo:photo?await imageToBase64(photo):"",
+    createdAt:Date.now(),
+    expiresAt:Date.now()+86400000
+  });
+
+  notify("allFans","New Status",me.fullName+": "+text);
+  alert("Status posted.");
+}
+
+function logoutTranslator(){
+  localStorage.removeItem("kwathu_translator");
+  S.translator="";
+  S.page="translatorLogin";
+  App.render();
+}
+
+/* SELL / UPLOAD */
+function sellPage(){
+  return `
+  <div class="container">
+    <h2>＋ Sell Movie</h2>
+    <div class="box">
+      <input id="movieTitle" placeholder="Movie title">
+      <select id="moviePart">
+        <option>Part 1</option><option>Part 2</option>
+        <option>Part 3</option><option>Part 4</option>
+        <option>Part 5</option><option>Full Movie</option>
+      </select>
+      <p class="muted">Part 1 FREE · Part 2+ K600 · You get K500</p>
+
+      <div class="upload" onclick="document.getElementById('movieFile').click()">
+        🎥<br>Tap Upload Video
+      </div>
+      <input id="movieFile" type="file" accept="video/*"
+        class="hidden" onchange="previewVideo()">
+      <div id="videoPreview"></div>
+
+      <div class="upload" onclick="document.getElementById('moviePoster').click()">
+        🖼<br>Tap Add Poster
+      </div>
+      <input id="moviePoster" type="file" accept="image/*"
+        class="hidden" onchange="previewPoster()">
+      <div id="posterPreview"></div>
+
+      <textarea id="movieDesc" placeholder="Description"></textarea>
+      <button id="sellBtn" class="btn-yellow full" onclick="saveMovie()">SELL</button>
+      <div id="uploadStatus"></div>
+    </div>
+  </div>`;
+}
+
+function previewVideo(){
+  const f=document.getElementById("movieFile").files[0];
+  if(f)document.getElementById("videoPreview").innerHTML=
+    '<div class="box"><b>'+(f.size/1048576).toFixed(1)+'MB</b>'+
+    '<video controls src="'+URL.createObjectURL(f)+'"></video></div>';
+}
+
+function previewPoster(){
+  const f=document.getElementById("moviePoster").files[0];
+  if(f)document.getElementById("posterPreview").innerHTML=
+    '<img class="preview" src="'+URL.createObjectURL(f)+'">';
+}
+
+let uploadState={paused:false,cancelled:false,url:"",offset:0};
+
+async function uploadToSupabase(file,name){
+  uploadState={paused:false,cancelled:false,url:"",offset:0};
+
+  const metadata=[
+    ["bucketName","kwathu_movies"],
+    ["objectName",name],
+    ["contentType",file.type||"video/mp4"],
+    ["cacheControl","3600"]
+  ].map(x=>x[0]+" "+btoa(x[1])).join(",");
+
+  let res=await fetch(SUPABASE_URL+"/storage/v1/upload/resumable",{
+    method:"POST",
+    headers:{
+      "apikey":SUPABASE_KEY,
+      "Authorization":"Bearer "+SUPABASE_KEY,
+      "tus-resumable":"1.0.0",
+      "upload-length":String(file.size),
+      "upload-metadata":metadata,
+      "x-upsert":"true"
+    }
+  });
+
+  if(!res.ok)throw new Error("Upload start failed "+res.status);
+  uploadState.url=res.headers.get("location");
+  if(uploadState.url.startsWith("/"))
+    uploadState.url=SUPABASE_URL+uploadState.url;
+
+  while(uploadState.offset<file.size){
+    if(uploadState.cancelled)throw new Error("Upload cancelled");
+
+    while(uploadState.paused){
+      document.getElementById("uploadPercent").innerText="Paused";
+      await sleep(500);
+    }
+
+    try{
+      const chunk=file.slice(
+        uploadState.offset,
+        uploadState.offset+6291456
+      );
+
+      res=await fetch(uploadState.url,{
+        method:"PATCH",
+        headers:{
+          "apikey":SUPABASE_KEY,
+          "Authorization":"Bearer "+SUPABASE_KEY,
+          "tus-resumable":"1.0.0",
+          "upload-offset":String(uploadState.offset),
+          "content-type":"application/offset+octet-stream"
+        },
+        body:chunk
+      });
+
+      if(res.status===409){
+        const head=await fetch(uploadState.url,{
+          method:"HEAD",
+          headers:{
+            "apikey":SUPABASE_KEY,
+            "Authorization":"Bearer "+SUPABASE_KEY,
+            "tus-resumable":"1.0.0"
+          }
+        });
+        uploadState.offset=
+          Number(head.headers.get("upload-offset"))||uploadState.offset;
+        continue;
+      }
+
+      if(!res.ok)throw new Error("Chunk failed");
+
+      uploadState.offset=
+        Number(res.headers.get("upload-offset"))||
+        uploadState.offset+chunk.size;
+
+      const p=Math.round(uploadState.offset/file.size*100);
+      document.getElementById("uploadBar").style.width=p+"%";
+      document.getElementById("uploadPercent").innerText=p+"%";
+    }catch(e){
+      if(uploadState.cancelled)throw e;
+      document.getElementById("uploadPercent").innerText=
+        "Network problem, retrying...";
+      await sleep(3000);
+      try{
+        const head=await fetch(uploadState.url,{
+          method:"HEAD",
+          headers:{
+            "apikey":SUPABASE_KEY,
+            "Authorization":"Bearer "+SUPABASE_KEY,
+            "tus-resumable":"1.0.0"
+          }
+        });
+        if(head.ok)uploadState.offset=
+          Number(head.headers.get("upload-offset"))||uploadState.offset;
+      }catch(x){}
+    }
+  }
+}
+
+function pauseUpload(){
+  uploadState.paused=!uploadState.paused;
+  document.getElementById("pauseBtn").innerText=
+    uploadState.paused?"Resume":"Pause";
+}
+function cancelUpload(){uploadState.cancelled=true;}
+
+async function saveMovie(){
+  const me=translatorData().me;
+  const title=esc(document.getElementById("movieTitle").value);
+  const part=document.getElementById("moviePart").value;
+  const file=document.getElementById("movieFile").files[0];
+  const poster=document.getElementById("moviePoster").files[0];
+  const btn=document.getElementById("sellBtn");
+  const status=document.getElementById("uploadStatus");
+
+  if(!me||!title||!file)return alert("Add title and video.");
+  btn.disabled=true;
+
+  try{
+    status.innerHTML=`
+      <div class="warn">Uploading ${(file.size/1048576).toFixed(1)}MB
+        <div class="progress"><div class="bar" id="uploadBar"></div></div>
+        <span id="uploadPercent">0%</span>
+        <div class="flex">
+          <button id="pauseBtn" class="btn-white" onclick="pauseUpload()">Pause</button>
+          <button class="btn-red" onclick="cancelUpload()">Cancel</button>
+        </div>
+      </div>`;
+
+    const name=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9.-]/g,"_");
+    await uploadToSupabase(file,name);
+
+    await db.collection("movies").add({
+      title:title,part:part,
+      desc:esc(document.getElementById("movieDesc").value),
+      price:part==="Part 1"?0:600,
+      owner:S.translator,
+      ownerName:me.fullName,
+      status:"approved",
+      videoUrl:SUPABASE_URL+
+        "/storage/v1/object/public/kwathu_movies/"+name,
+      poster:poster?await imageToBase64(poster):"",
+      createdAt:Date.now()
+    });
+
+    notify("allFans","New Movie",title+" "+part);
+    alert("Movie is live in your folder.");
+    S.page="myMovies";
+    App.render();
+  }catch(e){
+    status.innerHTML='<div class="error">'+esc(e.message)+'</div>';
+    btn.disabled=false;
+  }
+}
+
+function fansPage(){
+  const sales=translatorData().sales;
+  return `
+  <div class="container">
+    <h2>👥 Fans / Sales</h2>
+    <div class="box">
+      ${sales.length?sales.map(p=>{
+        const m=S.movies.find(x=>x.id===p.movieId);
+        return `<div class="notif">
+          <b>${m?esc(m.title):"Movie"}</b><br>
+          Fan ${esc(p.from)} · K600 · ${esc(p.status)}<br>
+          <span class="muted">You K500 · Payout ${esc(p.payoutStatus||"unpaid")}</span>
+        </div>`;
+      }).join(""):"No sales yet."}
+    </div>
+  </div>`;
+}
+
+function myMoviesPage(){
+  const mine=translatorData().mine;
+  return `
+  <div class="container">
+    <h2>▶ My Folder Movies</h2>
+    <div class="box">
+      ${mine.length?mine.map(m=>`
+        <div class="notif">
+          <b>${esc(m.title)}</b> ${esc(m.part)}
+          ${isFree(m)?"FREE":"K600"}
+          <video controls preload="none" src="${m.videoUrl}"></video>
+          <button class="btn-red" onclick="deleteMovie('${m.id}')">Delete</button>
+        </div>`).join(""):"No movies yet."}
+    </div>
+  </div>`;
+}
+
+async function deleteMovie(id){
+  if(confirm("Delete this movie?"))
+    await db.collection("movies").doc(id).delete();
+}
+
+/* ADMIN */
+function adminLoginPage(){
+  return `
+  <div class="container"><div class="box">
+    <h2>🛡 Admin</h2>
+    <input id="adminPin" type="password" placeholder="Admin PIN">
+    <button class="btn-yellow full" onclick="loginAdmin()">Login</button>
+  </div></div>`;
+}
+
+function loginAdmin(){
+  if(document.getElementById("adminPin").value===CFG.adminPin){
+    S.admin=true;
+    localStorage.kwathu_admin="yes";
+    App.render();
+  }else alert("Wrong PIN");
+}
+
+function logoutAdmin(){
+  S.admin=false;
+  localStorage.removeItem("kwathu_admin");
+  App.render();
+}
+
+function adminTranslatorsPage(){
+  if(!S.admin)return adminLoginPage();
+  return `
+  <div class="container">
+    <h2>🎤 Translators</h2>
+    <button class="btn-white" onclick="logoutAdmin()">Logout</button>
+    <div class="box">
+      ${S.translators.length?S.translators.map(t=>`
+        <div class="notif">
+          <b>${esc(t.fullName)}</b> ${esc(t.phone)} ${esc(t.status)}<br>
+          <span class="muted">
+            ${esc(t.nid||"")} · ${esc(t.district||"")}<br>
+            Payout ${esc(t.payoutNetwork||"")} ${esc(t.payoutNumber||"")}
+          </span>
+          ${t.idPhoto?`<img class="preview" src="${t.idPhoto}">`:""}
+          <div class="flex">
+            <button class="btn-green" onclick="setTranslatorStatus('${t.phone}','approved')">Approve</button>
+            <button class="btn-red" onclick="setTranslatorStatus('${t.phone}','rejected')">Reject</button>
+          </div>
+        </div>`).join(""):"No translators."}
+    </div>
+  </div>`;
+}
+
+async function setTranslatorStatus(phone,status){
+  await db.collection("translators").doc(phone).update({status:status});
+}
+
+function adminPayoutsPage(){
+  if(!S.admin)return adminLoginPage();
+
+  const unpaid=S.payments.filter(p=>
+    p.type==="movie"&&
+    p.status==="approved"&&
+    p.payoutStatus!=="paid"
+  );
+  const phones=[...new Set(unpaid.map(p=>p.to))];
+
+  return `
+  <div class="container">
+    <h2>💰 Weekly Monday Payouts</h2>
+    <div class="alert">
+      Next: ${nextMonday()}<br>
+      Kwathu share to ${CFG.adminNumber}:
+      <b>K${unpaid.length*100}</b><br>
+      Translator share: K500 per sale
+    </div>
+    <div class="box">
+      <table>
+        <tr><th>Translator</th><th>Sales</th><th>Pay</th><th></th></tr>
+        ${phones.length?phones.map(phone=>{
+          const t=S.translators.find(x=>x.phone===phone);
+          const count=unpaid.filter(p=>p.to===phone).length;
+          const amount=count*500;
+          return `<tr>
+            <td>${t?esc(t.fullName):esc(phone)}<br>
+              <span class="muted">${t?esc(t.payoutNetwork+" "+t.payoutNumber):""}</span>
+            </td>
+            <td>${count}</td>
+            <td>K${amount}${amount<2000?"<br>Roll over":""}</td>
+            <td>${amount>=2000
+              ? `<button class="btn-green" onclick="markTranslatorPaid('${phone}')">Paid</button>`
+              : ""}</td>
+          </tr>`;
+        }).join(""):'<tr><td colspan="4">No unpaid sales.</td></tr>'}
+      </table>
+    </div>
+  </div>`;
+}
+
+async function markTranslatorPaid(phone){
+  if(!confirm("Confirm money already sent to translator?"))return;
+
+  const list=S.payments.filter(p=>
+    p.status==="approved"&&
+    p.to===phone&&
+    p.payoutStatus!=="paid"
+  );
+
+  for(const p of list){
+    await db.collection("payments").doc(p.id).update({
+      payoutStatus:"paid",
+      payoutPaidAt:Date.now()
+    });
+  }
+
+  notify(phone,"Payout Paid","Check your mobile money.");
+  App.render();
+}
+
+function adminMoviesPage(){
+  if(!S.admin)return adminLoginPage();
+  return `
+  <div class="container"><h2>▶ All Movies</h2><div class="box">
+    ${S.movies.map(m=>`
+      <div class="notif">
+        <b>${esc(m.title)}</b> ${esc(m.part)} ·
+        ${esc(m.ownerName||"")}
+        <button class="btn-red" onclick="deleteMovie('${m.id}')">Delete</button>
+      </div>`).join("")||"No movies."}
+  </div></div>`;
+}
+
+function adminFansPage(){
+  if(!S.admin)return adminLoginPage();
+  return `
+  <div class="container"><h2>👥 Fans</h2><div class="box">
+    ${S.customers.map(c=>`
+      <div class="notif"><b>${esc(c.fullName)}</b> ${esc(c.phone)}</div>
+    `).join("")||"No fans."}
+  </div></div>`;
+}
+
+/* START APP */
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+window.onpopstate=function(e){
+  const modal=document.getElementById("modal");
+  if(modal.classList.contains("open")){
+    App.closeModal();
+    return;
+  }
+  if(e.state&&e.state.page){
+    S.page=e.state.page;
+    S.role=e.state.role||"fan";
+    App.render();
+  }
+};
+
+let renderTimer=null;
+function scheduleRender(){
+  const active=document.activeElement;
+  if(active&&["chatInput","movieTitle","statusText","payoutNumber"]
+    .includes(active.id))return;
+  clearTimeout(renderTimer);
+  renderTimer=setTimeout(()=>App.render(),80);
+}
+
+["movies","translators","payments","customers","notifications","statuses"]
+.forEach(name=>{
+  db.collection(name).onSnapshot(snap=>{
+    S[name]=snap.docs.map(d=>({id:d.id,...d.data()}));
+    scheduleRender();
+  });
+});
+
+db.collection("chat").orderBy("createdAt","desc").limit(15)
+.onSnapshot(snap=>{
+  S.chat=snap.docs.map(d=>d.data()).reverse();
+  renderChat();
+});
+
+const params=new URLSearchParams(location.search);
+if(params.get("paychangu")==="return"&&params.get("paymentId")){
+  db.collection("payments").doc(params.get("paymentId"))
+    .update({status:"approved",paidAt:Date.now()})
+    .then(()=>{
+      history.replaceState({},"",location.pathname);
+      alert("Payment received. Open the movie again.");
+    });
+}
+
+/* Fan is always first unless user last chose another role */
+if(S.role==="translator"){
+  S.page=S.translator?"shop":"translatorLogin";
+}else if(S.role==="admin"){
+  S.page="adminTranslators";
+}else{
+  S.role="fan";
+  S.page=S.fan?"home":"fanLogin";
+}
+
+history.replaceState({page:S.page,role:S.role},"");
+App.render();
+</script>
+
+</body>
+</html>
