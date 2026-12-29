@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KWATHU</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;padding-bottom:82px}
+header{position:sticky;top:0;z-index:50;background:#000;border-bottom:1px solid #222;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{color:#FFD700;font-size:30px;font-weight:900}.logo small{font-size:13px;color:#fff;letter-spacing:3px}
+.container{max-width:650px;margin:auto;padding:14px}.hero{text-align:center;padding:25px 0}
+.hero h1{color:#FFD700;font-size:42px;margin:0}.muted{color:#aaa}.time{color:#777;font-size:12px}
+.box{background:#111;border:1px solid #282828;border-radius:16px;padding:15px;margin:12px 0}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#1b1b1b;color:#fff;font-size:16px}
+textarea{min-height:80px}button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:bold}
+.full{width:100%}.flex{display:flex;gap:8px}.flex button{flex:1}
+.btn-yellow{background:#FFD700;color:#000}.btn-green{background:#16a34a;color:#fff}
+.btn-red{background:#dc2626;color:#fff}.btn-white{background:#fff;color:#000}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;background:#1b1b1b;color:#fff}.tabs button.active{background:#FFD700;color:#000}
+.alert{background:#12351f;border:1px solid #16a34a;padding:12px;border-radius:12px;margin:10px 0}
+.warn{background:#3a2d00;border:1px solid #FFD700;padding:12px;border-radius:12px;margin:10px 0}
+.error{background:#451111;border:1px solid #dc2626;padding:12px;border-radius:12px;margin:10px 0}
+.profile{display:flex;gap:12px;align-items:center;background:#111;padding:12px;border-radius:16px;margin:10px 0}
+.avatar{width:58px;height:58px;border-radius:50%;background:#FFD700;color:#000;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;overflow:hidden;flex:none}
+.avatar img,.ring img{width:100%;height:100%;object-fit:cover}
+.searchbar{display:flex;align-items:center;gap:8px;background:#111;border:1px solid #333;border-radius:30px;padding:0 14px;margin:12px 0}
+.searchbar input{border:0;background:transparent;margin:0}
+.folder{background:#151515;border:1px solid #FFD700;border-radius:16px;padding:14px;margin:10px 0}
+.folder-head{display:flex;gap:12px;align-items:center;color:#FFD700}
+.movie{background:#111;border-radius:16px;overflow:hidden;margin:12px 0;border:1px solid #282828}
+.poster{width:100%;height:210px;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center;color:#FFD700;font-size:24px;font-weight:bold;text-align:center}
+.movie-body{padding:14px}video{width:100%;border-radius:12px;background:#000;margin:10px 0}
+.video-wrap{position:relative}.watermark{position:absolute;z-index:2;right:10px;top:10px;background:rgba(0,0,0,.65);color:#FFD700;padding:5px 8px;border-radius:8px;font-size:12px;font-weight:bold}
+.lock{text-align:center;color:#FFD700;padding:20px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:#0b0b0b;border-top:1px solid #333}
+.bottom-nav button{flex:1;background:transparent;color:#aaa;border-radius:0;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav button.active{color:#FFD700}
+.icon-btn{position:relative;background:#1b1b1b;color:#fff;border-radius:50%;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;margin-left:6px}
+.badge{position:absolute;top:-5px;right:-5px;background:red;color:#fff;border-radius:50%;padding:2px 6px;font-size:11px}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);overflow:auto;padding:15px}
+.modal.open{display:block}.modal-box{max-width:650px;margin:25px auto;background:#111;border-radius:18px;padding:18px;position:relative}
+.close{position:absolute;right:16px;top:10px;cursor:pointer;color:#fff;background:none}
+.hidden{display:none}.upload{border:2px dashed #FFD700;border-radius:16px;padding:24px;text-align:center;margin:10px 0;color:#FFD700;font-weight:bold}
+.preview{width:100%;max-height:320px;object-fit:cover;border-radius:14px;margin:10px 0}
+.progress{height:14px;background:#333;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:#FFD700;transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#151515;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;color:#FFD700;font-size:20px}.stat span{color:#aaa;font-size:12px}
+.notif{border-bottom:1px solid #282828;padding:12px 0}
+.status-row{display:flex;gap:14px;overflow-x:auto;padding:8px 0}.status{text-align:center;font-size:12px;min-width:64px}
+.ring{width:62px;height:62px;border:3px solid #FFD700;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#222;font-weight:bold}
+.chat-msg{display:flex;gap:8px;margin:10px 0}.chat-avatar{width:38px;height:38px;border-radius:50%;background:#FFD700;color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex:none}
+.bubble{background:#222;border-radius:15px;padding:10px}.bubble b{display:block;color:#FFD700}
+.chat-row{display:flex;gap:8px}.chat-row input{flex:1}
+.menu-btn{display:flex;align-items:center;gap:12px;width:100%;background:#1b1b1b;color:#fff;margin:8px 0;text-align:left}
+.code{font-size:28px;letter-spacing:2px;color:#FFD700;text-align:center;font-weight:900;padding:14px}
+svg{flex:none;vertical-align:middle}
+</style></head><body>
+<header><div class="top"><div class="logo">K <small>KWATHU</small></div><div id="topIcons"></div></div></header>
+<div id="errorBox"></div><main id="root"></main><div id="bottomNav"></div>
+<div id="modal" class="modal"><div class="modal-box">
+<button class="close" onclick="App.closeModal()" id="closeBtn"></button><div id="modalContent"></div>
+</div></div>
+
+<script>
+window.onerror=function(m,s,l){document.getElementById("errorBox").innerHTML='<div class="error">ERROR: '+m+' line '+l+'</div>'};
+
+const CFG={adminPin:"CH140520",price:500,rent:2500,burnerPrice:1000,vaultDays:7,
+rentAirtel:"0983209805",rentMpamba:"0899911787",rentName:"Mkwamba"};
+const CLOUDINARY_CLOUD="fnucakp0",CLOUDINARY_PRESET="kwathu_movies";
+
+firebase.initializeApp({
+apiKey:"AIzaSyDzBVALB5qGZ8sIkAeUO4_J2927Ah-CGF4",
+authDomain:"kwathu-inc.firebaseapp.com",projectId:"kwathu-inc",
+storageBucket:"kwathu-inc.firebasestorage.app",
+messagingSenderId:"677298988116",
+appId:"1:677298988116:web:8176a680e193c3aabeb9c1"});
+const db=firebase.firestore();
+
+const ICONS={
+settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+disc:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+chart:'<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+check:'<polyline points="20 6 9 17 4 12"/>',
+x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+max:'<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+key:'<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>'
+};
+function icon(name,size){
+return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name]+'</svg>';
+}
+
+const S={
+role:"fan",page:"fanLogin",auth:"login",translatorAuth:"login",burnerAuth:"login",
+fan:localStorage.kwathu_fan||"",translator:localStorage.kwathu_translator||"",
+burner:localStorage.kwathu_burner||"",admin:localStorage.kwathu_admin==="yes",
+movies:[],translators:[],payments:[],customers:[],burners:[],
+notifications:[],statuses:[],chat:[],search:"",openFolder:""
+};
+window.selectedVideo=null;window.selectedPoster=null;window.isUploading=false;
+window.currentUploadXhr=null;window.currentVault=null;
+
+function esc(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").trim().slice(0,800)}
+function phoneOk(p){return /^[0-9+\s]{9,13}$/.test(p||"")}
+function isFree(m){return m.part==="Part 1"}
+function partNoOf(m){return m.partNo||parseInt((String(m.part||"").match(/\d+/)||[])[0])||0}
+function streamUrl(url){return url.replace("/upload/","/upload/q_auto:best,f_auto,vc_auto/")}
+function watermarkDownloadUrl(url,phone){
+const text=encodeURIComponent("KWATHU "+phone);
+return url.replace("/upload/",
+"/upload/l_text:Arial_36_bold:"+text+",co_yellow,g_south_east,x_20,y_20/fl_layer_apply"+
+"/l_text:Arial_64_bold:"+text+",co_yellow,g_center/fl_layer_apply,so_0,eo_5/");
+}
+function goFullScreen(){
+const v=document.getElementById("kwathuVideo");if(!v)return;
+v.play();
+if(v.requestFullscreen)v.requestFullscreen();
+else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen();
+}
+function mb(bytes){return (bytes/1048576).toFixed(1)+"MB"}
+async function downloadWithProgress(url,btn,label){
+const res=await fetch(url,{cache:"no-store"});
+if(!res.ok||!res.body)throw new Error("Download failed");
+const total=parseInt(res.headers.get("content-length")||"0");
+const reader=res.body.getReader(),chunks=[];let loaded=0;const start=Date.now();
+while(true){
+const {done,value}=await reader.read();if(done)break;
+chunks.push(value);loaded+=value.length;
+const sec=Math.max((Date.now()-start)/1000,0.1);
+const speed=(loaded/1048576/sec).toFixed(1);
+const pct=total?Math.round(loaded/total*100):0;
+const left=total&&loaded?Math.ceil((total-loaded)/loaded*sec):0;
+if(btn)btn.innerHTML=icon("download",18)+" "+(label||"")+" "+(total?pct+"% · ":"")+mb(loaded)+(total?" / "+mb(total):"")+" · "+speed+"MB/s"+(total?" · "+left+"s":"");
+}
+return new Blob(chunks,{type:res.headers.get("content-type")||"video/mp4"});
+}
+/* BUNDLE VAULT */
+async function vaultKey(){
+const raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("KWATHU_VAULT_2026_SECRET"));
+return crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+}
+async function encryptPart(blob){
+const key=await vaultKey();
+const iv=crypto.getRandomValues(new Uint8Array(12));
+const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,await blob.arrayBuffer());
+const out=new Uint8Array(12+encrypted.byteLength);
+out.set(iv,0);out.set(new Uint8Array(encrypted),12);
+return out;
+}
+async function downloadBundleVault(encodedKey,btn){
+const b=bundles().find(x=>x.key===decodeURIComponent(encodedKey));if(!b)return;
+if(btn)btn.disabled=true;
+try{
+const segments=[],parts=[];let offset=0;
+for(const m of b.parts){
+const blob=await downloadWithProgress(watermarkDownloadUrl(m.videoUrl,S.burner),btn,m.part);
+if(btn)btn.innerHTML=icon("lock",18)+" Locking "+m.part+"...";
+const segment=await encryptPart(blob);
+parts.push({movieId:m.id,title:m.title,part:m.part,partNo:partNoOf(m),offset,length:segment.length});
+segments.push(segment);offset+=segment.length;
+}
+const header={bundleKey:b.key,title:b.title,owner:b.owner,ownerName:b.ownerName,
+from:b.from,to:b.to,burner:S.burner,createdAt:Date.now(),parts};
+const headBytes=new TextEncoder().encode("KWATHUB1\n"+JSON.stringify(header)+"\n");
+const vault=new Blob([headBytes,...segments],{type:"application/octet-stream"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(vault);
+a.download=(b.title+" Part "+b.from+"-"+b.to).replace(/[^a-zA-Z0-9 ]/g,"")+".kwathu";
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+if(btn){btn.disabled=false;btn.innerHTML=icon("lock",18)+" Download Bundle Vault Again"}
+alert("One Vault file saved: "+b.title+" Part "+b.from+"-"+b.to);
+}catch(e){
+if(btn){btn.disabled=false;btn.innerHTML=icon("lock",18)+" Retry Bundle Vault"}
+alert("Bundle Vault failed. Check internet/storage.");
+}
+}
+function makeCode(){
+const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const part=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)))
+.map(x=>chars[x%chars.length]).join("");
+return "KW-"+part(4)+"-"+part(4)+"-"+part(2);
+}
+async function generateCustomerCode(encodedKey){
+const key=decodeURIComponent(encodedKey);
+const b=bundles().find(x=>x.key===key);if(!b)return;
+const inputId="cust-"+btoa(unescape(encodeURIComponent(key))).replace(/=/g,"");
+const outId="code-"+btoa(unescape(encodeURIComponent(key))).replace(/=/g,"");
+const customerPhone=document.getElementById(inputId).value.trim();
+if(!phoneOk(customerPhone))return alert("Enter customer phone.");
+const code=makeCode();
+await db.collection("activationCodes").add({
+code,customerPhone,burner:S.burner,bundleKey:key,title:b.title,
+owner:b.owner,ownerName:b.ownerName,from:b.from,to:b.to,
+used:false,createdAt:Date.now()});
+document.getElementById(outId).innerHTML=
+'<div class="alert">Give customer this code:<div class="code">'+code+'</div>'+
+esc(b.title)+' Part '+b.from+'-'+b.to+' · '+esc(customerPhone)+'</div>';
+}
+function vaultLicense(bundleKey){
+try{return JSON.parse(localStorage["kwathu_license_"+S.fan+"_"+bundleKey]||"null")}catch(e){return null}
+}
+async function playVaultFile(input){
+const file=input.files[0];if(!file)return;
+try{
+const bytes=new Uint8Array(await file.arrayBuffer());
+let first=-1,second=-1;
+for(let i=0;i<Math.min(bytes.length,20000);i++){
+if(bytes[i]===10){if(first<0)first=i;else{second=i;break}}
+}
+if(first<0||second<0)throw new Error("bad");
+const header=JSON.parse(new TextDecoder().decode(bytes.slice(first+1,second)));
+window.currentVault={header,bytes,segmentStart:second+1};
+showVault();
+}catch(e){alert("Cannot open Vault file.")}
+input.value="";
+}
+function showVault(){
+const v=window.currentVault;if(!v)return;
+const h=v.header,license=vaultLicense(h.bundleKey);
+const active=license&&license.expiresAt>Date.now();
+if(!active){
+App.openModal(`<h2 style="color:#FFD700">${esc(h.title)}</h2>
+<p class="muted">Part ${h.from}-${h.to} · ${esc(h.ownerName||"")}</p>
+<div class="lock">${icon("lock",42)}<h3>Enter Activation Code</h3>
+<p class="muted">Data needed first time only. Then offline 7 days.</p></div>
+<input id="vaultCode" placeholder="KW-XXXX-XXXX-XX" style="text-transform:uppercase">
+<button class="btn-yellow full" onclick="activateVaultCode()">${icon("key",18)} Activate 7 Days</button>
+<div id="vaultMsg"></div>`);
+return;
+}
+const days=Math.ceil((license.expiresAt-Date.now())/86400000);
+App.openModal(`<h2 style="color:#FFD700">${esc(h.title)}</h2>
+<p class="muted">Part ${h.from}-${h.to} · ${days} days left</p>
+${h.parts.map((p,i)=>`<button class="menu-btn" onclick="playVaultPart(${i})">
+${icon("play")} ${esc(p.title)} - ${esc(p.part)}</button>`).join("")}
+<div id="vaultPlayer"></div>`);
+}
+async function activateVaultCode(){
+const v=window.currentVault;if(!v)return;
+const code=document.getElementById("vaultCode").value.trim().toUpperCase();
+const msg=document.getElementById("vaultMsg");
+msg.innerHTML='<div class="warn">Checking code...</div>';
+try{
+const snap=await db.collection("activationCodes").where("code","==",code).limit(1).get();
+if(snap.empty){msg.innerHTML='<div class="error">Wrong code.</div>';return}
+const doc=snap.docs[0],data=doc.data();
+if(data.used){msg.innerHTML='<div class="error">Code already used.</div>';return}
+if(data.customerPhone!==S.fan){msg.innerHTML='<div class="error">Code is for '+esc(data.customerPhone)+'</div>';return}
+if(data.bundleKey!==v.header.bundleKey){msg.innerHTML='<div class="error">Code is for another movie bundle.</div>';return}
+const expiresAt=Date.now()+(CFG.vaultDays*24*60*60*1000);
+await doc.ref.update({used:true,usedAt:Date.now(),expiresAt});
+localStorage["kwathu_license_"+S.fan+"_"+v.header.bundleKey]=
+JSON.stringify({expiresAt,code});
+showVault();
+}catch(e){msg.innerHTML='<div class="error">Activation needs data. Try again.</div>'}
+}
+async function playVaultPart(index){
+const v=window.currentVault;if(!v)return;
+const p=v.header.parts[index];
+const box=document.getElementById("vaultPlayer");
+box.innerHTML='<div class="warn">Opening '+esc(p.part)+'...</div>';
+try{
+const start=v.segmentStart+p.offset;
+const segment=v.bytes.slice(start,start+p.length);
+const iv=segment.slice(0,12),encrypted=segment.slice(12);
+const key=await vaultKey();
+const decrypted=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,encrypted);
+const url=URL.createObjectURL(new Blob([decrypted],{type:"video/mp4"}));
+box.innerHTML=`<h3>${esc(p.title)} - ${esc(p.part)}</h3>
+<div class="video-wrap"><div class="watermark">KWATHU ${esc(S.fan)}</div>
+<video id="kwathuVideo" controls playsinline webkit-playsinline autoplay src="${url}"></video></div>
+<button class="btn-yellow full" onclick="goFullScreen()">${icon("max",18)} Full Screen</button>`;
+}catch(e){box.innerHTML='<div class="error">Cannot play this part.</div>'}
+}
+/* FAN OFFLINE */
+function offlineIds(){try{return JSON.parse(localStorage.kwathu_offline||"[]")}catch(e){return[]}}
+function setOfflineIds(ids){localStorage.kwathu_offline=JSON.stringify(ids)}
+async function saveOffline(id,btn){
+const m=S.movies.find(x=>x.id===id);if(!m)return;
+if(btn)btn.disabled=true;
+try{
+const blob=await downloadWithProgress(streamUrl(m.videoUrl),btn);
+const cache=await caches.open("kwathu-offline-v1");
+await cache.put(streamUrl(m.videoUrl),new Response(blob,{headers:{"Content-Type":blob.type||"video/mp4"}}));
+const ids=offlineIds();if(!ids.includes(id))ids.push(id);setOfflineIds(ids);
+App.render();
+}catch(e){
+if(btn){btn.disabled=false;btn.innerHTML=icon("download",18)+" Retry"}
+alert("Download failed.");
+}
+}
+async function watchOffline(id){
+const m=S.movies.find(x=>x.id===id);if(!m)return;
+try{
+const cache=await caches.open("kwathu-offline-v1");
+const res=await cache.match(streamUrl(m.videoUrl));
+if(!res)return alert("Not downloaded yet.");
+const url=URL.createObjectURL(await res.blob());
+App.openModal(`<h2 style="color:#FFD700">${esc(m.title)}</h2><p class="muted">${esc(m.part)}</p>
+<div class="video-wrap"><div class="watermark">KWATHU ${esc(S.fan)}</div>
+<video id="kwathuVideo" controls playsinline webkit-playsinline src="${url}"></video></div>
+<button class="btn-yellow full" onclick="goFullScreen()">${icon("max",18)} Full Screen</button>`);
+}catch(e){alert("Download again.")}
+}
+async function deleteOffline(id){
+const m=S.movies.find(x=>x.id===id);
+if(m){const cache=await caches.open("kwathu-offline-v1");await cache.delete(streamUrl(m.videoUrl))}
+setOfflineIds(offlineIds().filter(x=>x!==id));App.render();
+}
+async function hash(text){
+const data=new TextEncoder().encode(text+"KWATHU_SALT_2026");
+const buf=await crypto.subtle.digest("SHA-256",data);
+return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function ago(t){if(!t)return"";const m=Math.floor((Date.now()-t)/60000);
+if(m<1)return"just now";if(m<60)return m+" min ago";
+if(m<1440)return Math.floor(m/60)+" hours ago";return Math.floor(m/1440)+" days ago"}
+function myPhone(){
+if(S.role==="translator")return S.translator;
+if(S.role==="burner")return S.burner;
+if(S.role==="admin")return"admin";
+return S.fan;
+}
+function myNotifications(){
+return S.notifications.filter(n=>n.to===myPhone()||(n.to==="allFans"&&S.role==="fan"))
+.sort((a,b)=>b.createdAt-a.createdAt);
+}
+function unreadCount(){return myNotifications().filter(n=>n.to==="allFans"?!(n.readBy||[]).includes(myPhone()):!n.read).length}
+async function notify(to,title,text){
+try{await db.collection("notifications").add({to,title,text,read:false,readBy:[],createdAt:Date.now()})}catch(e){}
+}
+function fanData(){const f=S.customers.find(x=>x.phone===S.fan);
+return{phone:S.fan,name:f?f.fullName:"Fan",pic:f?f.profilePic||"":""}}
+function avatar(name,pic,cls){
+return '<div class="'+(cls||"avatar")+'">'+(pic?'<img src="'+pic+'">':esc((name||"K").charAt(0).toUpperCase()))+'</div>';
+}
+function imageToBase64(file){return new Promise(resolve=>{
+const img=new Image(),url=URL.createObjectURL(file);
+img.onload=function(){const scale=Math.min(1,900/img.width);
+const c=document.createElement("canvas");c.width=img.width*scale;c.height=img.height*scale;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+resolve(c.toDataURL("image/jpeg",0.72))};
+img.onerror=()=>resolve("");img.src=url;
+})}
+
+const App={
+setPage(page){S.page=page;history.pushState({page,role:S.role},"");this.render();window.scrollTo(0,0)},
+goRole(role){
+S.role=role;
+if(role==="fan")S.page=S.fan?"home":"fanLogin";
+if(role==="translator")S.page=S.translator?"shop":"translatorLogin";
+if(role==="burner")S.page=S.burner?"burnerHome":"burnerLogin";
+if(role==="admin")S.page="adminApprovals";
+this.closeModal();this.setPage(S.page);
+},
+closeModal(){document.getElementById("modal").classList.remove("open");
+const v=document.querySelector("#modalContent video");if(v)v.pause()},
+openModal(html){document.getElementById("modalContent").innerHTML=html;
+document.getElementById("modal").classList.add("open");
+history.pushState({modal:true,page:S.page,role:S.role},"")},
+openSettings(){
+this.openModal(`<h2>Settings</h2>
+<button class="menu-btn" onclick="App.goRole('fan')">${icon("user")} Fan</button>
+<button class="menu-btn" onclick="App.goRole('translator')">${icon("mic")} Translator</button>
+<button class="menu-btn" onclick="App.goRole('burner')">${icon("disc")} Video Burner</button>
+<button class="menu-btn" onclick="App.goRole('admin')">${icon("shield")} Admin</button>`);
+},
+renderTop(){
+const count=unreadCount();
+document.getElementById("topIcons").innerHTML=
+(myPhone()?'<button class="icon-btn" onclick="App.setPage(\'notifications\')">'+icon("bell")+
+(count?'<span class="badge">'+count+'</span>':"")+'</button>':"")+
+'<button class="icon-btn" onclick="App.openSettings()">'+icon("settings")+'</button>';
+document.getElementById("closeBtn").innerHTML=icon("x",26);
+},
+renderNav(){
+const btn=(page,ic,label)=>'<button class="'+(S.page===page?"active":"")+
+'" onclick="App.setPage(\''+page+'\')">'+icon(ic)+label+'</button>';
+let html="";
+if(S.role==="fan"&&S.fan)html='<div class="bottom-nav">'+btn("home","play","Movies")+btn("downloads","download","Downloads")+btn("messages","message","Messages")+btn("me","user","Me")+'</div>';
+if(S.role==="translator"&&S.translator)html='<div class="bottom-nav">'+btn("shop","chart","Dashboard")+btn("sell","plus","Sell")+btn("fans","users","Fans")+btn("myMovies","play","Movies")+'</div>';
+if(S.role==="burner"&&S.burner)html='<div class="bottom-nav">'+btn("burnerHome","disc","Movies")+'</div>';
+if(S.role==="admin"&&S.admin)html='<div class="bottom-nav">'+btn("adminApprovals","check","Approvals")+btn("adminTranslators","mic","Translators")+btn("adminMovies","play","Movies")+btn("adminFans","users","Fans")+'</div>';
+document.getElementById("bottomNav").innerHTML=html;
+},
+render(){
+this.renderTop();this.renderNav();
+const pages={fanLogin:fanLoginPage,home:fanHomePage,downloads:downloadsPage,messages:messagesPage,me:mePage,
+notifications:notificationsPage,translatorLogin:translatorLoginPage,shop:shopPage,
+sell:sellPage,fans:fansPage,myMovies:myMoviesPage,burnerLogin:burnerLoginPage,
+burnerHome:burnerHomePage,adminApprovals:adminApprovalsPage,
+adminTranslators:adminTranslatorsPage,adminMovies:adminMoviesPage,adminFans:adminFansPage};
+document.getElementById("root").innerHTML=(pages[S.page]||fanLoginPage)();
+renderChat();
+}
+};
+
+/* FAN */
+function fanLoginPage(){
+if(S.fan){S.page="home";return fanHomePage()}
+const login=S.auth==="login";
+return `<div class="container"><div class="hero"><h1>KWATHU</h1>
+<p class="muted">Part 1 FREE · Part 2+ K500</p></div>
+<div class="tabs">
+<button class="${login?"active":""}" onclick="S.auth='login';App.render()">Login</button>
+<button class="${!login?"active":""}" onclick="S.auth='create';App.render()">Create Account</button></div>
+${login?`<div class="box"><h2>Fan Login</h2>
+<input id="fanLoginPhone" placeholder="Phone number">
+<input id="fanLoginPass" type="password" placeholder="Password">
+<button class="btn-yellow full" onclick="loginFan()">Login</button><div id="fanLoginMsg"></div></div>`
+:`<div class="box"><h2>Create Fan Account</h2>
+<input id="fanName" placeholder="Full name"><input id="fanPhone" placeholder="Phone number">
+<input id="fanPass" type="password" placeholder="Password">
+<button class="btn-yellow full" onclick="createFan()">Create Account</button><div id="fanCreateMsg"></div></div>`}
+</div>`;
+}
+async function createFan(){
+const name=esc(document.getElementById("fanName").value);
+const phone=document.getElementById("fanPhone").value.trim();
+const pass=document.getElementById("fanPass").value;
+if(!name||!phoneOk(phone)||pass.length<4){
+document.getElementById("fanCreateMsg").innerHTML='<div class="error">Fill name, phone, password 4+.</div>';return}
+await db.collection("customers").doc(phone).set({phone,fullName:name,passHash:await hash(pass),createdAt:Date.now()},{merge:true});
+S.fan=phone;localStorage.kwathu_fan=phone;S.page="home";App.render();
+}
+async function loginFan(){
+const phone=document.getElementById("fanLoginPhone").value.trim();
+const pass=document.getElementById("fanLoginPass").value;
+const found=S.customers.find(c=>c.phone===phone);
+if(!found||found.passHash!==await hash(pass)){
+document.getElementById("fanLoginMsg").innerHTML='<div class="error">Wrong phone or password.</div>';return}
+S.fan=phone;localStorage.kwathu_fan=phone;S.page="home";App.render();
+}
+function fanProfileTop(){const f=fanData();
+return `<div class="profile">${avatar(f.name,f.pic)}<div><h3>${esc(f.name)}</h3><p class="muted">${esc(f.phone)}</p></div></div>`}
+function statusRow(){
+const list=S.statuses.filter(s=>s.expiresAt>Date.now());if(!list.length)return"";
+return '<div class="status-row">'+list.map(s=>`<div class="status" onclick="openStatus('${s.id}')">
+<div class="ring">${s.profilePic||s.photo?`<img src="${s.profilePic||s.photo}">`:esc((s.name||"K").charAt(0))}</div>
+<span>${esc((s.name||"").split(" ")[0])}</span></div>`).join("")+'</div>';
+}
+function paymentFor(movieId){
+return S.payments.filter(p=>p.type==="movie"&&p.movieId===movieId&&p.from===S.fan)
+.sort((a,b)=>b.createdAt-a.createdAt)[0];
+}
+function canFanWatch(m){const p=paymentFor(m.id);return isFree(m)||(p&&p.status==="approved")}
+function movieCard(m){
+const saved=offlineIds().includes(m.id);
+return `<div class="movie">${m.poster?`<img class="poster" src="${m.poster}">`:`<div class="poster">${esc(m.title)}</div>`}
+<div class="movie-body"><h3>${esc(m.title)}</h3>
+<p class="muted">${esc(m.part)} · ${esc(m.ownerName||"")}</p><p class="time">${ago(m.createdAt)}</p>
+<button class="btn-yellow full" onclick="openMovie('${m.id}')">${icon("play",18)} ${isFree(m)?"Watch FREE":"Watch K500"}</button>
+${canFanWatch(m)?saved
+?`<button class="btn-green full" onclick="watchOffline('${m.id}')">${icon("play",18)} Watch Offline</button>
+<button class="btn-red full" onclick="deleteOffline('${m.id}')">${icon("trash",18)} Delete</button>`
+:`<button class="btn-white full" onclick="saveOffline('${m.id}',this)">${icon("download",18)} Download Inside App</button>`:""}
+</div></div>`;
+}
+function foldersHtml(){
+const q=S.search.toLowerCase();
+const movies=S.movies.filter(m=>m.status==="approved"&&(!m.expiresAt||m.expiresAt>Date.now()))
+.filter(m=>!q||m.title.toLowerCase().includes(q)||(m.ownerName||"").toLowerCase().includes(q))
+.sort((a,b)=>b.createdAt-a.createdAt);
+const folders={};movies.forEach(m=>{const k=m.owner||"unknown";if(!folders[k])folders[k]=[];folders[k].push(m)});
+const keys=Object.keys(folders);if(!keys.length)return'<div class="box">No movies yet.</div>';
+return keys.map(owner=>{
+const list=folders[owner],name=list[0].ownerName||owner,open=S.openFolder===owner||q;
+return `<div class="folder" onclick="toggleFolder('${owner}')"><div class="folder-head">${icon("folder",40)}
+<div><h3 style="color:#fff">${esc(name)}</h3><p class="muted">${list.length} movies</p></div>
+</div></div>${open?list.map(movieCard).join(""):""}`;
+}).join("");
+}
+function toggleFolder(owner){S.openFolder=S.openFolder===owner?"":owner;App.render()}
+function fanHomePage(){
+return `<div class="container">${fanProfileTop()}${statusRow()}
+<div class="searchbar">${icon("search")}<input placeholder="Search" value="${esc(S.search)}"
+oninput="S.search=this.value;document.getElementById('folders').innerHTML=foldersHtml()"></div>
+<h2>Translators</h2><div id="folders">${foldersHtml()}</div></div>`;
+}
+function downloadsPage(){
+const savedIds=offlineIds();
+const saved=S.movies.filter(m=>savedIds.includes(m.id));
+const available=S.movies.filter(m=>m.status==="approved"&&(!m.expiresAt||m.expiresAt>Date.now())&&canFanWatch(m)&&!savedIds.includes(m.id))
+.sort((a,b)=>b.createdAt-a.createdAt);
+return `<div class="container">${fanProfileTop()}<h2>${icon("download")} Downloads</h2>
+<div class="box"><h3>${icon("lock")} MC / Flash Bundle Vault</h3>
+<p class="muted">One .kwathu file · Code · 7 days offline</p>
+<input id="vaultFile" type="file" accept=".kwathu,application/octet-stream" class="hidden" onchange="playVaultFile(this)">
+<button class="btn-yellow full" onclick="document.getElementById('vaultFile').click()">${icon("play",18)} Play From MC/Flash</button></div>
+${saved.length?saved.map(movieCard).join(""):'<div class="box">No saved movies.</div>'}
+<h3>Available</h3>
+${available.length?available.map(movieCard).join(""):'<div class="box">None.</div>'}
+</div>`;
+}
+function openMovie(id){
+const m=S.movies.find(x=>x.id===id);if(!m)return;
+const p=paymentFor(id);let body="";
+if(isFree(m)||(p&&p.status==="approved")){
+const saved=offlineIds().includes(m.id);
+body=`<div class="video-wrap"><div class="watermark">KWATHU ${esc(S.fan)}</div>
+<video id="kwathuVideo" controls playsinline webkit-playsinline preload="auto" src="${streamUrl(m.videoUrl)}"></video></div>
+<button class="btn-yellow full" onclick="goFullScreen()">${icon("max",18)} Full Screen</button>
+${saved?`<button class="btn-green full" onclick="watchOffline('${m.id}')">${icon("play",18)} Watch Offline</button>`
+:`<button class="btn-white full" onclick="saveOffline('${m.id}',this)">${icon("download",18)} Download Inside App</button>`}`;
+}else if(p&&p.status==="pending"){
+body=`<div class="warn">Waiting translator approval.<br>
+${p.proof?`<img class="preview" src="${p.proof}">`:""}</div>`;
+}else{
+const t=S.translators.find(x=>x.phone===m.owner)||{};
+body=`<div class="lock">${icon("lock",42)}<h3>K500</h3>
+<p class="muted">${esc(m.ownerName||"")}</p></div>
+<div class="box"><p>Airtel: <b>${esc(t.transAirtel||"Not set")}</b></p>
+<p>Mpamba: <b>${esc(t.transMpamba||"Not set")}</b></p>
+<input id="proofFile" type="file" accept="image/*">
+<button class="btn-yellow full" onclick="submitFanProof('${m.id}')">${icon("upload",18)} Send Screenshot</button>
+<div id="payMsg"></div></div>`;
+}
+App.openModal(`<h2 style="color:#FFD700">${esc(m.title)}</h2>
+<p class="muted">${esc(m.part)} · ${esc(m.ownerName||"")} · ${ago(m.createdAt)}</p>${body}`);
+}
+async function submitFanProof(movieId){
+const m=S.movies.find(x=>x.id===movieId);
+const file=document.getElementById("proofFile").files[0];
+const msg=document.getElementById("payMsg");
+if(!file){msg.innerHTML='<div class="error">Select screenshot.</div>';return}
+msg.innerHTML='<div class="warn">Sending...</div>';
+await db.collection("payments").add({
+type:"movie",movieId,from:S.fan,to:m.owner,translatorName:m.ownerName||"",
+amount:CFG.price,proof:await imageToBase64(file),status:"pending",createdAt:Date.now()});
+notify(m.owner,"New K500 Proof",fanData().name+" paid for "+m.title+" "+m.part);
+msg.innerHTML='<div class="alert">Sent.</div>';
+setTimeout(()=>openMovie(movieId),700);
+}
+function messagesPage(){
+return `<div class="container">${fanProfileTop()}<h2>Messages</h2>
+<div class="box"><div id="chatList"></div>
+<div class="chat-row"><input id="chatInput" maxlength="120" placeholder="Write..."
+onkeydown="if(event.key==='Enter')sendChat()">
+<button class="btn-yellow" onclick="sendChat()">Send</button></div></div></div>`;
+}
+function renderChat(){
+const box=document.getElementById("chatList");if(!box)return;
+box.innerHTML=S.chat.length?S.chat.map(m=>{
+const f=S.customers.find(x=>x.phone===m.phone);
+return `<div class="chat-msg">${avatar(m.firstName,f?f.profilePic:"","chat-avatar")}
+<div class="bubble"><b>${esc(m.firstName)}</b>${esc(m.text)}</div></div>`;
+}).join(""):'<p class="muted">No messages.</p>';
+}
+async function sendChat(){
+const input=document.getElementById("chatInput"),text=esc(input.value);
+if(!S.fan||!text)return;input.value="";
+await db.collection("chat").add({firstName:fanData().name.split(" ")[0],text,phone:S.fan,createdAt:Date.now()});
+const snap=await db.collection("chat").orderBy("createdAt","desc").get();
+snap.docs.slice(15).forEach(d=>d.ref.delete());
+}
+function openStatus(id){const s=S.statuses.find(x=>x.id===id);if(!s)return;
+App.openModal(`<h3>${esc(s.name)}</h3><p class="time">${ago(s.createdAt)}</p>
+${s.photo?`<img class="preview" src="${s.photo}">`:""}<h3 style="text-align:center">${esc(s.text)}</h3>`)}
+function notificationsPage(){
+const list=myNotifications();
+return `<div class="container"><h2>Notifications</h2>
+<div class="flex"><button class="btn-yellow" onclick="readNotifications()">Read All</button>
+<button class="btn-red" onclick="clearNotifications()">Clear</button></div>
+<div class="box">${list.length?list.map(n=>`<div class="notif"><b>${esc(n.title)}</b>
+<p class="muted">${esc(n.text)}</p><span class="time">${ago(n.createdAt)}</span></div>`).join(""):"None."}</div></div>`;
+}
+async function readNotifications(){
+for(const n of myNotifications()){
+if(n.to==="allFans"){if(!(n.readBy||[]).includes(myPhone()))
+await db.collection("notifications").doc(n.id).update({readBy:[...(n.readBy||[]),myPhone()]})}
+else if(!n.read)await db.collection("notifications").doc(n.id).update({read:true});
+}App.render();
+}
+async function clearNotifications(){
+for(const n of myNotifications())if(n.to!=="allFans")await db.collection("notifications").doc(n.id).delete();
+readNotifications();
+}
+function mePage(){const f=fanData();
+return `<div class="container">
+<div class="profile" onclick="document.getElementById('fanPic').click()">${avatar(f.name,f.pic)}
+<div><h3>${esc(f.name)}</h3><p class="muted">${esc(f.phone)}</p></div></div>
+<input id="fanPic" type="file" accept="image/*" class="hidden" onchange="changeFanPic(this)">
+<button class="btn-white full" onclick="logoutFan()">Logout</button></div>`;
+}
+async function changeFanPic(input){if(!input.files[0])return;
+await db.collection("customers").doc(S.fan).update({profilePic:await imageToBase64(input.files[0])})}
+function logoutFan(){localStorage.removeItem("kwathu_fan");S.fan="";S.page="fanLogin";App.render()}
+
+/* TRANSLATOR */
+function translatorLoginPage(){
+if(S.translator){S.page="shop";return shopPage()}
+const login=S.translatorAuth==="login";
+return `<div class="container"><h2>Translator</h2><div class="tabs">
+<button class="${login?"active":""}" onclick="S.translatorAuth='login';App.render()">Login</button>
+<button class="${!login?"active":""}" onclick="S.translatorAuth='create';App.render()">Create Shop</button></div>
+${login?`<div class="box"><input id="transLoginPhone" placeholder="Phone">
+<input id="transLoginPass" type="password" placeholder="Password">
+<button class="btn-yellow full" onclick="loginTranslator()">Login</button><div id="transLoginMsg"></div></div>`
+:`<div class="box"><div class="warn">Rent K2,500/month</div>
+<input id="regName" placeholder="Full name"><input id="regPhone" placeholder="Phone">
+<input id="regNID" placeholder="National ID"><input id="regDistrict" placeholder="District">
+<input id="regPass" type="password" placeholder="Password">
+<input id="regAirtel" placeholder="Airtel Money">
+<input id="regMpamba" placeholder="TNM Mpamba">
+<label>ID photo</label><input id="regID" type="file" accept="image/*">
+<button class="btn-yellow full" onclick="createTranslator()">Create Shop</button><div id="regMsg"></div></div>`}
+</div>`;
+}
+async function createTranslator(){
+const name=esc(document.getElementById("regName").value);
+const phone=document.getElementById("regPhone").value.trim();
+const nid=esc(document.getElementById("regNID").value);
+const district=esc(document.getElementById("regDistrict").value);
+const pass=document.getElementById("regPass").value;
+const airtel=document.getElementById("regAirtel").value.trim();
+const mpamba=document.getElementById("regMpamba").value.trim();
+const idFile=document.getElementById("regID").files[0];
+if(!name||!phoneOk(phone)||!nid||!district||pass.length<4||!phoneOk(airtel)||!phoneOk(mpamba)||!idFile){
+document.getElementById("regMsg").innerHTML='<div class="error">Fill everything.</div>';return}
+await db.collection("translators").doc(phone).set({
+phone,fullName:name,nid,district,passHash:await hash(pass),
+transAirtel:airtel,transMpamba:mpamba,idPhoto:await imageToBase64(idFile),
+status:"approved",rentPaidUntil:0,createdAt:Date.now()},{merge:true});
+notify("admin","New Translator",name+" "+phone);
+S.translator=phone;localStorage.kwathu_translator=phone;S.page="shop";App.render();
+}
+async function loginTranslator(){
+const phone=document.getElementById("transLoginPhone").value.trim();
+const pass=document.getElementById("transLoginPass").value;
+const t=S.translators.find(x=>x.phone===phone);
+if(!t||t.passHash!==await hash(pass)){
+document.getElementById("transLoginMsg").innerHTML='<div class="error">Wrong phone/password.</div>';return}
+S.translator=phone;localStorage.kwathu_translator=phone;S.page="shop";App.render();
+}
+function translatorData(){
+const me=S.translators.find(t=>t.phone===S.translator);
+const mine=S.movies.filter(m=>m.owner===S.translator);
+const sales=S.payments.filter(p=>p.to===S.translator&&(p.type==="movie"||p.type==="burner")).sort((a,b)=>b.createdAt-a.createdAt);
+const approved=sales.filter(p=>p.status==="approved");
+const pending=sales.filter(p=>p.status==="pending");
+const rentPending=S.payments.find(p=>p.type==="rent"&&p.from===S.translator&&p.status==="pending");
+return{me,mine,sales,approved,pending,rentPending,rentActive:me&&me.rentPaidUntil>Date.now()};
+}
+function shopPage(){
+const d=translatorData(),me=d.me;
+if(!me)return'<div class="container"><div class="warn">Loading...</div></div>';
+return `<div class="container"><h2>Dashboard</h2>
+<div class="profile" onclick="document.getElementById('transPic').click()">${avatar(me.fullName,me.profilePic)}
+<div><h3>${esc(me.fullName)}</h3><p class="muted">${esc(me.phone)}</p></div></div>
+<input id="transPic" type="file" accept="image/*" class="hidden" onchange="changeTranslatorPic(this)">
+<div class="stats">
+<div class="stat"><b>${d.mine.length}</b><span>Movies</span></div>
+<div class="stat"><b>${d.pending.length}</b><span>Pending</span></div>
+<div class="stat"><b>${d.approved.length}</b><span>Sales</span></div>
+<div class="stat"><b>K${d.approved.reduce((a,p)=>a+(p.amount||0),0)}</b><span>Earned</span></div>
+<div class="stat"><b>${d.rentActive?new Date(me.rentPaidUntil).toDateString():"EXPIRED"}</b><span>Rent</span></div>
+<div class="stat"><b>K2,500</b><span>Monthly</span></div></div>
+<div class="box"><h3>Rent K2,500</h3>
+<p>Airtel: <b>${CFG.rentAirtel}</b> ${CFG.rentName}</p>
+<p>Mpamba: <b>${CFG.rentMpamba}</b> ${CFG.rentName}</p>
+${d.rentPending?'<div class="warn">Waiting admin.</div>'
+:`<input id="rentProof" type="file" accept="image/*">
+<button class="btn-yellow full" onclick="submitRentProof()">${icon("upload",18)} Send Screenshot</button>`}
+<div id="rentMsg"></div></div>
+<div class="box"><h3>My Numbers</h3>
+<input id="myAirtel" value="${esc(me.transAirtel||"")}">
+<input id="myMpamba" value="${esc(me.transMpamba||"")}">
+<button class="btn-yellow full" onclick="saveMyNumbers()">Save</button></div>
+<div class="box"><h3>Status</h3>
+<input id="statusText" maxlength="120" placeholder="Part 2 today 7pm">
+<input id="statusPhoto" type="file" accept="image/*">
+<button class="btn-yellow full" onclick="postStatus()">Post</button></div>
+<button class="btn-white full" onclick="logoutTranslator()">Logout</button></div>`;
+}
+async function submitRentProof(){
+const file=document.getElementById("rentProof").files[0];
+if(!file)return alert("Select screenshot.");
+await db.collection("payments").add({type:"rent",from:S.translator,to:"admin",
+translatorName:translatorData().me.fullName,amount:CFG.rent,
+proof:await imageToBase64(file),status:"pending",createdAt:Date.now()});
+notify("admin","Rent Proof",translatorData().me.fullName);App.render();
+}
+async function saveMyNumbers(){
+await db.collection("translators").doc(S.translator).update({
+transAirtel:document.getElementById("myAirtel").value.trim(),
+transMpamba:document.getElementById("myMpamba").value.trim()});alert("Saved.");
+}
+async function changeTranslatorPic(input){if(!input.files[0])return;
+await db.collection("translators").doc(S.translator).update({profilePic:await imageToBase64(input.files[0])})}
+async function postStatus(){
+const me=translatorData().me,text=esc(document.getElementById("statusText").value);
+const photo=document.getElementById("statusPhoto").files[0];
+if(!text&&!photo)return alert("Write/add photo.");
+await db.collection("statuses").add({owner:S.translator,name:me.fullName,
+profilePic:me.profilePic||"",text,photo:photo?await imageToBase64(photo):"",
+createdAt:Date.now(),expiresAt:Date.now()+86400000});
+notify("allFans","New Status",me.fullName+": "+text);alert("Posted.");
+}
+function logoutTranslator(){localStorage.removeItem("kwathu_translator");S.translator="";S.page="translatorLogin";App.render()}
+
+function sellPage(){
+const d=translatorData();
+if(!d.rentActive)return`<div class="container"><h2>Sell</h2>
+<div class="error">Rent expired.</div>
+<button class="btn-yellow full" onclick="App.setPage('shop')">Dashboard</button></div>`;
+return `<div class="container"><h2>Sell Movie</h2><div class="box">
+<input id="movieTitle" placeholder="Movie title">
+<select id="moviePart">${[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(n=>`<option>Part ${n}</option>`).join("")}
+<option>Full Movie</option></select>
+<input id="movieTotal" type="number" min="1" max="30" placeholder="Total Parts, example 6">
+<div class="upload" onclick="document.getElementById('movieFile').click()">${icon("upload",34)}<br>Video</div>
+<input id="movieFile" type="file" accept="video/*" class="hidden" onchange="previewVideo()">
+<div id="videoPreview"></div>
+<div class="upload" onclick="document.getElementById('moviePoster').click()">${icon("image",34)}<br>Poster</div>
+<input id="moviePoster" type="file" accept="image/*" class="hidden" onchange="previewPoster()">
+<div id="posterPreview"></div>
+<textarea id="movieDesc" placeholder="Description"></textarea>
+<button id="sellBtn" class="btn-yellow full" onclick="saveMovie()">${icon("upload",18)} SELL</button>
+<div id="uploadStatus"></div></div></div>`;
+}
+function previewVideo(){const f=document.getElementById("movieFile").files[0];if(!f)return;
+window.selectedVideo=f;
+document.getElementById("videoPreview").innerHTML='<div class="alert">'+mb(f.size)+'<br>'+esc(f.name)+'</div><video controls src="'+URL.createObjectURL(f)+'"></video>'}
+function previewPoster(){const f=document.getElementById("moviePoster").files[0];if(!f)return;
+window.selectedPoster=f;
+document.getElementById("posterPreview").innerHTML='<img class="preview" src="'+URL.createObjectURL(f)+'">'}
+function uploadToCloudinary(file,name){return new Promise((resolve,reject)=>{
+const xhr=new XMLHttpRequest();window.currentUploadXhr=xhr;
+const form=new FormData();form.append("file",file);
+form.append("upload_preset",CLOUDINARY_PRESET);
+form.append("public_id",name.replace(/\.[^.]+$/,""));
+xhr.open("POST","https://api.cloudinary.com/v1_1/"+CLOUDINARY_CLOUD+"/video/upload",true);
+const start=Date.now();
+xhr.upload.onprogress=function(e){if(!e.lengthComputable)return;
+const p=Math.round(e.loaded/e.total*100);
+const sec=Math.max((Date.now()-start)/1000,0.1);
+const speed=(e.loaded/1048576/sec).toFixed(1);
+const left=e.loaded?Math.ceil((e.total-e.loaded)/e.loaded*sec):0;
+const bar=document.getElementById("uploadBar"),txt=document.getElementById("uploadPercent");
+if(bar)bar.style.width=p+"%";
+if(txt)txt.innerText=p+"% · "+mb(e.loaded)+" / "+mb(e.total)+" · "+speed+"MB/s · "+left+"s left"};
+xhr.onload=function(){window.currentUploadXhr=null;
+try{const data=JSON.parse(xhr.responseText);
+if(xhr.status>=200&&xhr.status<300&&data.secure_url)resolve(data);
+else reject(new Error((data.error&&data.error.message)||"Cloudinary "+xhr.status))}
+catch(e){reject(new Error("Bad response "+xhr.status))}};
+xhr.onerror=()=>{window.currentUploadXhr=null;reject(new Error("Network blocked."))};
+xhr.onabort=()=>{window.currentUploadXhr=null;reject(new Error("Cancelled"))};
+xhr.send(form);
+})}
+function cancelUpload(){if(window.currentUploadXhr)window.currentUploadXhr.abort()}
+async function saveMovie(){
+const me=translatorData().me,title=esc(document.getElementById("movieTitle").value);
+const part=document.getElementById("moviePart").value,file=window.selectedVideo,poster=window.selectedPoster;
+const total=parseInt(document.getElementById("movieTotal").value);
+const partNo=part==="Full Movie"?1:parseInt((part.match(/\d+/)||[])[0]);
+const btn=document.getElementById("sellBtn"),status=document.getElementById("uploadStatus");
+if(!me||!title||!total)return alert("Fill title + total parts.");
+if(partNo>total)return alert("Part cannot pass total.");
+const mine=S.movies.filter(m=>m.owner===S.translator);
+const incomplete=mine.find(m=>m.totalParts&&mine.filter(x=>x.title.toLowerCase()===m.title.toLowerCase()).length<m.totalParts);
+if(incomplete&&incomplete.title.toLowerCase()!==title.toLowerCase())
+return alert("Finish "+incomplete.title+" first.");
+if(mine.some(m=>m.title.toLowerCase()===title.toLowerCase()&&partNoOf(m)===partNo))
+return alert("Part already uploaded.");
+if(!file)return alert("Select video.");
+btn.disabled=true;btn.innerText="UPLOADING...";window.isUploading=true;
+try{
+status.innerHTML=`<div class="warn">${mb(file.size)}
+<div class="progress"><div class="bar" id="uploadBar"></div></div>
+<span id="uploadPercent">Starting...</span>
+<button class="btn-red full" onclick="cancelUpload()">Cancel</button></div>`;
+const name=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9.-]/g,"_");
+const uploaded=await uploadToCloudinary(file,name);
+await db.collection("movies").add({title,part:partNo===total?part+" FINAL":part,partNo,totalParts:total,isFinal:partNo===total,
+desc:esc(document.getElementById("movieDesc").value),
+price:part==="Part 1"?0:500,owner:S.translator,ownerName:me.fullName,status:"approved",
+videoUrl:uploaded.secure_url,cloudinaryPublicId:uploaded.public_id,storage:"cloudinary",
+poster:poster?await imageToBase64(poster):"",createdAt:Date.now(),
+expiresAt:Date.now()+(30*24*60*60*1000)});
+notify("allFans","New Movie",title+" "+part);
+window.isUploading=false;window.selectedVideo=null;window.selectedPoster=null;
+alert("Live.");S.page="myMovies";App.render();
+}catch(e){window.isUploading=false;
+status.innerHTML='<div class="error">'+esc(e.message)+'</div>';
+btn.disabled=false;btn.innerText="SELL"}
+}
+function fansPage(){
+const sales=translatorData().sales;
+return `<div class="container"><h2>Approvals</h2><div class="box">
+${sales.length?sales.map(p=>{
+const m=S.movies.find(x=>x.id===p.movieId);
+return `<div class="notif"><b>${p.type==="burner"?esc(p.bundleTitle||"Bundle"):m?esc(m.title+" "+m.part):"Movie"}</b><br>
+${p.type==="burner"?"Burner":"Fan"} ${esc(p.from)} · K${p.amount} · ${esc(p.status)} · ${ago(p.createdAt)}
+${p.proof?`<img class="preview" src="${p.proof}">`:""}
+${p.status==="pending"?`<div class="flex">
+<button class="btn-green" onclick="approveFanPayment('${p.id}',true)">${icon("check",18)} Approve</button>
+<button class="btn-red" onclick="approveFanPayment('${p.id}',false)">${icon("x",18)} Reject</button></div>`:""}
+</div>`}).join(""):"None."}</div></div>`;
+}
+async function approveFanPayment(id,ok){
+const p=S.payments.find(x=>x.id===id);
+await db.collection("payments").doc(id).update({status:ok?"approved":"rejected",decidedAt:Date.now()});
+if(p)notify(p.from,ok?"Approved":"Rejected",ok?"Open Kwathu.":"Contact translator.");
+App.render();
+}
+function myMoviesPage(){
+const mine=translatorData().mine;
+return `<div class="container"><h2>My Movies</h2><div class="box">
+${mine.length?mine.map(m=>`<div class="notif"><b>${esc(m.title)}</b> ${esc(m.part)}
+<video controls preload="none" src="${m.videoUrl}"></video>
+<button class="btn-red" onclick="deleteMovie('${m.id}')">${icon("trash",18)} Delete</button></div>`).join(""):"None."}
+</div></div>`;
+}
+async function deleteMovie(id){if(confirm("Delete?"))await db.collection("movies").doc(id).delete()}
+
+/* BURNER */
+function burnerLoginPage(){
+if(S.burner){S.page="burnerHome";return burnerHomePage()}
+const login=S.burnerAuth==="login";
+return `<div class="container"><h2>Video Burner</h2><div class="tabs">
+<button class="${login?"active":""}" onclick="S.burnerAuth='login';App.render()">Login</button>
+<button class="${!login?"active":""}" onclick="S.burnerAuth='create';App.render()">Create</button></div>
+${login?`<div class="box"><input id="burnerLoginPhone" placeholder="Phone">
+<input id="burnerLoginPass" type="password" placeholder="Password">
+<button class="btn-yellow full" onclick="loginBurner()">Login</button><div id="burnerLoginMsg"></div></div>`
+:`<div class="box"><div class="warn">Bundle up to Part 1-8 · K1,000 · Unlimited codes</div>
+<input id="burnerName" placeholder="Name / Shop">
+<input id="burnerPhone" placeholder="Phone"><input id="burnerDistrict" placeholder="District">
+<input id="burnerPass" type="password" placeholder="Password">
+<button class="btn-yellow full" onclick="createBurner()">Create</button><div id="burnerCreateMsg"></div></div>`}
+</div>`;
+}
+async function createBurner(){
+const name=esc(document.getElementById("burnerName").value);
+const phone=document.getElementById("burnerPhone").value.trim();
+const district=esc(document.getElementById("burnerDistrict").value);
+const pass=document.getElementById("burnerPass").value;
+if(!name||!phoneOk(phone)||!district||pass.length<4){
+document.getElementById("burnerCreateMsg").innerHTML='<div class="error">Fill everything.</div>';return}
+await db.collection("burners").doc(phone).set({phone,fullName:name,district,banned:false,
+passHash:await hash(pass),createdAt:Date.now()},{merge:true});
+S.burner=phone;localStorage.kwathu_burner=phone;S.page="burnerHome";App.render();
+}
+async function loginBurner(){
+const phone=document.getElementById("burnerLoginPhone").value.trim();
+const pass=document.getElementById("burnerLoginPass").value;
+const b=S.burners.find(x=>x.phone===phone);
+if(!b||b.passHash!==await hash(pass)){
+document.getElementById("burnerLoginMsg").innerHTML='<div class="error">Wrong phone/password.</div>';return}
+if(b.banned){
+document.getElementById("burnerLoginMsg").innerHTML='<div class="error">Banned.</div>';return}
+S.burner=phone;localStorage.kwathu_burner=phone;S.page="burnerHome";App.render();
+}
+function bundles(){
+const map={};
+S.movies.filter(m=>m.status==="approved"&&(!m.expiresAt||m.expiresAt>Date.now())).forEach(m=>{
+const key=m.owner+"|"+m.title.toLowerCase();
+if(!map[key])map[key]={title:m.title,owner:m.owner,ownerName:m.ownerName,parts:[]};
+map[key].parts.push(m);
+});
+const out=[];
+Object.values(map).forEach(b=>{
+b.parts.sort((a,c)=>partNoOf(a)-partNoOf(c));
+for(let i=0;i<b.parts.length;i+=8){
+const parts=b.parts.slice(i,i+8);
+out.push({key:b.owner+"|"+b.title.toLowerCase()+"|"+(i/8),title:b.title,owner:b.owner,
+ownerName:b.ownerName,from:partNoOf(parts[0]),to:partNoOf(parts[parts.length-1]),parts:parts});
+}
+});
+return out;
+}
+function burnerPayment(key){
+return S.payments.filter(p=>p.type==="burner"&&p.from===S.burner&&p.bundleKey===key)
+.sort((a,b)=>b.createdAt-a.createdAt)[0];
+}
+function burnerHomePage(){
+const me=S.burners.find(b=>b.phone===S.burner);
+if(me&&me.banned)return `<div class="container"><div class="box"><h2>Banned</h2>
+<button class="btn-white full" onclick="logoutBurner()">Logout</button></div></div>`;
+return `<div class="container"><h2>Burner Movies</h2>
+<div class="profile">${avatar(me?me.fullName:"Burner","")}
+<div><h3>${me?esc(me.fullName):"Burner"}</h3><p class="muted">${esc(S.burner)}</p></div></div>
+${bundles().length?bundles().map(b=>{
+const p=burnerPayment(b.key);
+const t=S.translators.find(x=>x.phone===b.owner)||{};
+const safe=btoa(unescape(encodeURIComponent(b.key))).replace(/=/g,"");
+return `<div class="folder"><div class="folder-head">${icon("folder",40)}
+<div><h3 style="color:#fff">${esc(b.title)}</h3>
+<p class="muted">${esc(b.ownerName||"")} · Part ${b.from}-${b.to} · K1,000</p></div></div></div>
+${p&&p.status==="approved"?`<div class="box">
+<button class="btn-yellow full" onclick="downloadBundleVault('${encodeURIComponent(b.key)}',this)">
+${icon("lock",18)} Download One Bundle Vault</button>
+<p class="muted">${b.parts.map(m=>esc(m.part)).join(" · ")}</p>
+<h3>${icon("key")} Customer Code</h3>
+<input id="cust-${safe}" placeholder="Customer phone">
+<button class="btn-green full" onclick="generateCustomerCode('${encodeURIComponent(b.key)}')">
+${icon("key",18)} Generate Code</button>
+<div id="code-${safe}"></div></div>`
+:p&&p.status==="pending"?`<div class="warn">Waiting translator.</div>`
+:`<div class="box"><div class="lock">${icon("lock",42)}<h3>K1,000</h3>
+<p class="muted">${esc(b.ownerName||"")}</p></div>
+<p>Airtel: <b>${esc(t.transAirtel||"Not set")}</b></p>
+<p>Mpamba: <b>${esc(t.transMpamba||"Not set")}</b></p>
+<input id="burnerProof-${safe}" type="file" accept="image/*">
+<button class="btn-yellow full" onclick="submitBurnerProof('${encodeURIComponent(b.key)}')">${icon("upload",18)} Send Screenshot</button></div>`}`;
+}).join(""):'<div class="box">No bundles.</div>'}
+<button class="btn-white full" onclick="logoutBurner()">Logout</button></div>`;
+}
+async function submitBurnerProof(encodedKey){
+const key=decodeURIComponent(encodedKey);
+const safe=btoa(unescape(encodeURIComponent(key))).replace(/=/g,"");
+const file=document.getElementById("burnerProof-"+safe).files[0];
+if(!file)return alert("Select screenshot.");
+const b=bundles().find(x=>x.key===key);
+await db.collection("payments").add({type:"burner",from:S.burner,to:b.owner,
+translatorName:b.ownerName||"",bundleKey:key,
+bundleTitle:b.title+" Part "+b.from+"-"+b.to,amount:CFG.burnerPrice,
+proof:await imageToBase64(file),status:"pending",createdAt:Date.now()});
+notify(b.owner,"Burner K1,000",b.title+" from "+S.burner);
+App.render();
+}
+function logoutBurner(){localStorage.removeItem("kwathu_burner");S.burner="";S.page="burnerLogin";App.render()}
+
+/* ADMIN */
+function adminLoginPage(){
+return `<div class="container"><div class="box"><h2>Admin</h2>
+<input id="adminPin" type="password" placeholder="PIN">
+<button class="btn-yellow full" onclick="loginAdmin()">Login</button></div></div>`;
+}
+function loginAdmin(){
+if(document.getElementById("adminPin").value===CFG.adminPin){
+S.admin=true;localStorage.kwathu_admin="yes";App.render();
+}else alert("Wrong PIN");
+}
+function logoutAdmin(){S.admin=false;localStorage.removeItem("kwathu_admin");App.render()}
+function adminApprovalsPage(){
+if(!S.admin)return adminLoginPage();
+const list=S.payments.filter(p=>p.type==="rent").sort((a,b)=>b.createdAt-a.createdAt);
+return `<div class="container"><h2>Approvals</h2>
+<button class="btn-white" onclick="logoutAdmin()">Logout</button>
+<div class="box">${list.length?list.map(p=>`<div class="notif">
+<b>Rent K2,500</b><br>${esc(p.from)} ${esc(p.translatorName||"")}<br>
+<span class="muted">${esc(p.status)} · ${ago(p.createdAt)}</span>
+${p.proof?`<img class="preview" src="${p.proof}">`:""}
+${p.status==="pending"?`<div class="flex">
+<button class="btn-green" onclick="approveAdminPayment('${p.id}',true)">${icon("check",18)} Approve</button>
+<button class="btn-red" onclick="approveAdminPayment('${p.id}',false)">${icon("x",18)} Reject</button></div>`:""}
+</div>`).join(""):"None."}</div></div>`;
+}
+async function approveAdminPayment(id,ok){
+const p=S.payments.find(x=>x.id===id);if(!p)return;
+await db.collection("payments").doc(id).update({status:ok?"approved":"rejected",decidedAt:Date.now()});
+if(ok&&p.type==="rent"){
+const t=S.translators.find(x=>x.phone===p.from);
+const base=t&&t.rentPaidUntil>Date.now()?t.rentPaidUntil:Date.now();
+await db.collection("translators").doc(p.from).update({rentPaidUntil:base+(30*24*60*60*1000)});
+notify(p.from,"Rent Approved","30 days.");
+}
+App.render();
+}
+function adminTranslatorsPage(){
+if(!S.admin)return adminLoginPage();
+return `<div class="container"><h2>Translators</h2><div class="box">
+${S.translators.map(t=>`<div class="notif"><b>${esc(t.fullName)}</b> ${esc(t.phone)}<br>
+<span class="muted">${esc(t.nid||"")} · ${esc(t.district||"")}<br>
+${esc(t.transAirtel||"")} · ${esc(t.transMpamba||"")}<br>
+Rent: ${t.rentPaidUntil?new Date(t.rentPaidUntil).toDateString():"Not paid"}</span>
+${t.idPhoto?`<img class="preview" src="${t.idPhoto}">`:""}</div>`).join("")||"None."}
+</div></div>`;
+}
+function adminMoviesPage(){
+if(!S.admin)return adminLoginPage();
+return `<div class="container"><h2>Movies</h2><div class="box">
+${S.movies.map(m=>`<div class="notif"><b>${esc(m.title)}</b> ${esc(m.part)} · ${esc(m.ownerName||"")}
+<button class="btn-red" onclick="deleteMovie('${m.id}')">${icon("trash",18)}</button></div>`).join("")||"None."}
+</div></div>`;
+}
+async function toggleBurnerBan(phone,banned){
+if(!confirm(banned?"Unban?":"Ban?"))return;
+await db.collection("burners").doc(phone).update({banned:!banned});App.render();
+}
+function adminFansPage(){
+if(!S.admin)return adminLoginPage();
+return `<div class="container"><h2>Fans / Burners</h2><div class="box">
+${S.customers.map(c=>`<div class="notif"><b>${esc(c.fullName)}</b> ${esc(c.phone)}</div>`).join("")}
+<h3>Burners</h3>
+${S.burners.map(c=>`<div class="notif"><b>${esc(c.fullName)}</b> ${esc(c.phone)} ${esc(c.district||"")}
+<button class="${c.banned?"btn-green":"btn-red"} full" onclick="toggleBurnerBan('${c.phone}',${!!c.banned})">
+${c.banned?"Unban":"Ban"}</button></div>`).join("")}
+</div></div>`;
+}
+
+document.addEventListener("contextmenu",e=>e.preventDefault());
+window.onpopstate=function(e){
+const modal=document.getElementById("modal");
+if(modal.classList.contains("open")){App.closeModal();return}
+if(e.state&&e.state.page){S.page=e.state.page;S.role=e.state.role||"fan";App.render()}
+};
+let renderTimer=null;
+function scheduleRender(){
+if(window.isUploading)return;
+const active=document.activeElement;
+if(active&&["chatInput","movieTitle","statusText","vaultCode"].includes(active.id))return;
+if(active&&active.id&&(active.id.startsWith("cust-")||active.id.startsWith("burnerProof-")))return;
+clearTimeout(renderTimer);renderTimer=setTimeout(()=>App.render(),80);
+}
+["movies","translators","payments","customers","burners","notifications","statuses"]
+.forEach(name=>{
+db.collection(name).onSnapshot(snap=>{
+S[name]=snap.docs.map(d=>({id:d.id,...d.data()}));scheduleRender();
+});
+});
+db.collection("chat").orderBy("createdAt","desc").limit(15).onSnapshot(snap=>{
+S.chat=snap.docs.map(d=>d.data()).reverse();renderChat();
+});
+
+S.role="fan";S.page=S.fan?"home":"fanLogin";
+history.replaceState({page:S.page,role:S.role},"");
+App.render();
+</script></body></html>
